@@ -80,8 +80,10 @@ export default function AppSidebar() {
                   tooltip={item.name}
                   asChild
                 >
-                  <item.icon className="h-5 w-5" />
-                  <span>{item.name}</span>
+                  <>
+                    <item.icon className="h-5 w-5" />
+                    <span>{item.name}</span>
+                  </>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -93,8 +95,10 @@ export default function AppSidebar() {
             <SidebarMenuItem>
                 <Link href="/">
                     <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
-                        <LogOut className="h-5 w-5" />
-                        <span>Cerrar Sesión</span>
+                        <>
+                            <LogOut className="h-5 w-5" />
+                            <span>Cerrar Sesión</span>
+                        </>
                     </SidebarMenuButton>
                 </Link>
             </SidebarMenuItem>
