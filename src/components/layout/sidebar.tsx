@@ -74,10 +74,11 @@ export default function AppSidebar() {
         <SidebarMenu>
           {currentNav.map((item) => (
             <SidebarMenuItem key={item.name}>
-              <Link href={item.href} passHref legacyBehavior>
+              <Link href={item.href}>
                 <SidebarMenuButton
                   isActive={pathname === item.href}
                   tooltip={item.name}
+                  asChild
                 >
                   <item.icon className="h-5 w-5" />
                   <span>{item.name}</span>
@@ -90,8 +91,8 @@ export default function AppSidebar() {
       <SidebarFooter className="mt-auto border-t">
         <SidebarMenu>
             <SidebarMenuItem>
-                <Link href="/" passHref legacyBehavior>
-                    <SidebarMenuButton tooltip="Cerrar Sesión">
+                <Link href="/">
+                    <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
                         <LogOut className="h-5 w-5" />
                         <span>Cerrar Sesión</span>
                     </SidebarMenuButton>
