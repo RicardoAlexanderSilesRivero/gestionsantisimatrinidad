@@ -55,11 +55,11 @@ const subjects = [
 ];
 
 const generateSubjectGrades = () => ({
-    final: parseFloat((Math.random() * 3 + 7).toFixed(1)),
+    final: Math.floor(Math.random() * 31) + 70, // Grades between 70 and 100
     evaluations: [
-        { id: Math.random(), name: "Examen", date: "2024-03-15", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Excelente manejo de los conceptos.", file: "#" },
-        { id: Math.random(), name: "Tarea", date: "2024-04-01", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Buen trabajo, cuidar la prolijidad.", file: "#" },
-        { id: Math.random(), name: "Presentación", date: "2024-04-20", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Faltó profundizar en el último tema.", file: null },
+        { id: Math.random(), name: "Examen", date: "2024-03-15", grade: Math.floor(Math.random() * 31) + 70, comments: "Excelente manejo de los conceptos.", file: "#" },
+        { id: Math.random(), name: "Tarea", date: "2024-04-01", grade: Math.floor(Math.random() * 31) + 70, comments: "Buen trabajo, cuidar la prolijidad.", file: "#" },
+        { id: Math.random(), name: "Presentación", date: "2024-04-20", grade: Math.floor(Math.random() * 31) + 70, comments: "Faltó profundizar en el último tema.", file: null },
     ]
 });
 
@@ -79,9 +79,9 @@ const generateGradesData = () => ({
 
 
 const getGradeColor = (grade: number) => {
-  if (grade >= 9) return "text-green-500";
-  if (grade >= 7) return "text-blue-500";
-  if (grade >= 5) return "text-orange-500";
+  if (grade >= 90) return "text-green-500";
+  if (grade >= 70) return "text-blue-500";
+  if (grade >= 50) return "text-orange-500";
   return "text-red-500";
 };
 
@@ -93,7 +93,7 @@ const calculateAverage = (subject: string, data: GradesData['student']) => {
     if(data["2"][subject]?.final) grades.push(data["2"][subject].final);
     if (grades.length === 0) return null;
     const sum = grades.reduce((acc, grade) => acc + grade, 0);
-    return parseFloat((sum / grades.length).toFixed(1));
+    return Math.round(sum / grades.length);
 }
 
 export default function GradesView() {
@@ -103,6 +103,7 @@ export default function GradesView() {
   const [gradesData, setGradesData] = useState<GradesData | null>(null);
 
   useEffect(() => {
+    // Generate data on client side only to avoid hydration errors
     setGradesData(generateGradesData());
     setSelectedSubject(subjects[0]);
   }, []);
@@ -164,7 +165,7 @@ export default function GradesView() {
                     <TableHead>Asignatura</TableHead>
                     <TableHead className="text-center hidden sm:table-cell">1er Trim.</TableHead>
                     <TableHead className="text-center hidden sm:table-cell">2do Trim.</TableHead>
-                    <TableHead className="text-right">Promedio General</TableHead>
+                    <TableHead className="text-right">Promedio</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -178,10 +179,10 @@ export default function GradesView() {
                             className={`cursor-pointer hover:bg-muted/50 ${selectedSubject === subject ? 'bg-muted/50' : ''}`}
                         >
                           <TableCell className="font-medium">{subject}</TableCell>
-                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["1"][subject]?.final)}`}>{currentData["1"][subject]?.final.toFixed(1) ?? '-'}</TableCell>
-                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["2"][subject]?.final)}`}>{currentData["2"][subject]?.final.toFixed(1) ?? '-'}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["1"][subject]?.final)}`}>{currentData["1"][subject]?.final ?? '-'}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["2"][subject]?.final)}`}>{currentData["2"][subject]?.final ?? '-'}</TableCell>
                           <TableCell className={`text-right font-bold text-lg ${getGradeColor(average ?? 0)}`}>
-                            {average?.toFixed(1) ?? "N/A"}
+                            {average ?? "N/A"}
                           </TableCell>
                            <TableCell className="text-right">
                               <ChevronRight className="h-5 w-5 text-muted-foreground"/>
@@ -211,7 +212,7 @@ export default function GradesView() {
                             <LineChart data={historicGrades} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="trimester" />
-                                <YAxis domain={[1, 10]}/>
+                                <YAxis domain={[0, 100]}/>
                                 <Tooltip contentStyle={{backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))'}}/>
                                 <Legend />
                                 <Line type="monotone" dataKey="grade" name="Nota Final" stroke="hsl(var(--primary))" strokeWidth={2} />
@@ -227,7 +228,7 @@ export default function GradesView() {
                                 <AccordionTrigger>
                                     <div className="flex justify-between items-center w-full pr-4">
                                         <span className="font-medium">{ev.name}</span>
-                                        <Badge variant={ev.grade >= 7 ? "default" : "destructive"} className="font-bold">{ev.grade.toFixed(1)}</Badge>
+                                        <Badge variant={ev.grade >= 70 ? "default" : "destructive"} className="font-bold">{ev.grade}</Badge>
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="text-sm">
@@ -258,5 +259,6 @@ export default function GradesView() {
       </div>
     </div>
   );
+}
 
     
