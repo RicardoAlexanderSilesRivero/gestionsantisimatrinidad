@@ -130,7 +130,7 @@ export default function GradesView() {
     const history = [];
     for (let i = 1; i <= 3; i++) {
         const trimester = i.toString() as keyof typeof currentData;
-        if(currentData[trimester][subject]) {
+        if(currentData[trimester][subject]?.final && i <= lastActiveTrimester) {
             history.push({ trimester: `Trimestre ${i}`, grade: currentData[trimester][subject]?.final || 0 });
         }
     }
@@ -225,22 +225,26 @@ export default function GradesView() {
               <CardDescription>Detalle de evaluaciones y progreso anual.</CardDescription>
             </CardHeader>
             <CardContent>
-                {selectedSubject && currentData[selectedTrimester as keyof typeof currentData][selectedSubject] ? (
+                {selectedSubject && currentData[selectedTrimester as keyof typeof currentData]?.[selectedSubject] ? (
                 <>
                 <div className="mb-6">
-                    <h4 className="font-semibold mb-2 text-sm">Gráfico de Progreso Anual</h4>
-                     <div className="h-[200px] text-xs">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={historicGrades} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="trimester" tick={{fontSize: 10}}/>
-                                <YAxis domain={[0, 100]}/>
-                                <Tooltip contentStyle={{backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))'}}/>
-                                <Legend wrapperStyle={{fontSize: '12px'}}/>
-                                <Line type="monotone" dataKey="grade" name="Nota Final" stroke="hsl(var(--primary))" strokeWidth={2} activeDot={{ r: 8 }}/>
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
+                    {historicGrades.length > 1 && (
+                        <>
+                            <h4 className="font-semibold mb-2 text-sm">Gráfico de Progreso Anual</h4>
+                            <div className="h-[200px] text-xs">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <LineChart data={historicGrades} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis dataKey="trimester" tick={{fontSize: 10}}/>
+                                        <YAxis domain={[0, 100]}/>
+                                        <Tooltip contentStyle={{backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))'}}/>
+                                        <Legend wrapperStyle={{fontSize: '12px'}}/>
+                                        <Line type="monotone" dataKey="grade" name="Nota Final" stroke="hsl(var(--primary))" strokeWidth={2} activeDot={{ r: 8 }}/>
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </>
+                    )}
                 </div>
                 <div>
                      <h4 className="font-semibold mb-3 text-sm">Desglose de Evaluaciones ({selectedTrimester}er Trim.)</h4>
