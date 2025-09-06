@@ -53,29 +53,23 @@ const subjects = [
     "Química y Biología",
 ];
 
+const generateSubjectGrades = () => ({
+    final: parseFloat((Math.random() * 3 + 7).toFixed(1)),
+    evaluations: [
+        { id: Math.random(), name: "Examen", date: "2024-03-15", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Excelente manejo de los conceptos.", file: "#" },
+        { id: Math.random(), name: "Tarea", date: "2024-04-01", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Buen trabajo, cuidar la prolijidad.", file: "#" },
+        { id: Math.random(), name: "Presentación", date: "2024-04-20", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Faltó profundizar en el último tema.", file: null },
+    ]
+});
+
 const gradesData = {
     student: {
         "1": subjects.reduce((acc, subject) => {
-            acc[subject] = {
-                final: parseFloat((Math.random() * 3 + 7).toFixed(1)),
-                evaluations: [
-                    { id: 1, name: "Examen 1", date: "2024-03-15", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Excelente manejo de los conceptos.", file: "#" },
-                    { id: 2, name: "Tarea 1", date: "2024-04-01", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Buen trabajo, cuidar la prolijidad.", file: "#" },
-                    { id: 3, name: "Presentación", date: "2024-04-20", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Faltó profundizar en el último tema.", file: null },
-                ]
-            };
+            acc[subject] = generateSubjectGrades();
             return acc;
         }, {} as Record<string, any>),
         "2": subjects.reduce((acc, subject) => {
-            if (Math.random() > 0.3) {
-                 acc[subject] = {
-                    final: parseFloat((Math.random() * 3 + 7).toFixed(1)),
-                    evaluations: [
-                        { id: 4, name: "Examen 2", date: "2024-06-10", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Se nota el progreso.", file: "#" },
-                        { id: 5, name: "Proyecto Final", date: "2024-07-05", grade: parseFloat((Math.random() * 3 + 7).toFixed(1)), comments: "Propuesta muy original y bien ejecutada.", file: "#" },
-                    ]
-                };
-            }
+             acc[subject] = generateSubjectGrades();
             return acc;
         }, {} as Record<string, any>),
          "3": {}
@@ -88,6 +82,15 @@ const getGradeColor = (grade: number) => {
   if (grade >= 5) return "text-orange-500";
   return "text-red-500";
 };
+
+const calculateAverage = (subject: string, data: typeof gradesData.student) => {
+    const grades = [];
+    if(data["1"][subject]?.final) grades.push(data["1"][subject].final);
+    if(data["2"][subject]?.final) grades.push(data["2"][subject].final);
+    if (grades.length === 0) return null;
+    const sum = grades.reduce((acc, grade) => acc + grade, 0);
+    return parseFloat((sum / grades.length).toFixed(1));
+}
 
 export default function GradesView() {
   const { role } = useRole();
@@ -143,28 +146,31 @@ export default function GradesView() {
                     <TableHead>Asignatura</TableHead>
                     <TableHead className="text-center hidden sm:table-cell">1er Trim.</TableHead>
                     <TableHead className="text-center hidden sm:table-cell">2do Trim.</TableHead>
-                    <TableHead className="text-right">Nota Final ({selectedTrimester}er Trim.)</TableHead>
+                    <TableHead className="text-right">Promedio General</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {subjects.map((subject) => (
-                    <TableRow 
-                        key={subject} 
-                        onClick={() => setSelectedSubject(subject)}
-                        className={`cursor-pointer hover:bg-muted/50 ${selectedSubject === subject ? 'bg-muted/50' : ''}`}
-                    >
-                      <TableCell className="font-medium">{subject}</TableCell>
-                      <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["1"][subject]?.final)}`}>{currentData["1"][subject]?.final.toFixed(1) ?? '-'}</TableCell>
-                      <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["2"][subject]?.final)}`}>{currentData["2"][subject]?.final.toFixed(1) ?? '-'}</TableCell>
-                      <TableCell className={`text-right font-bold text-lg ${getGradeColor(currentData[selectedTrimester as keyof typeof currentData][subject]?.final)}`}>
-                        {currentData[selectedTrimester as keyof typeof currentData][subject]?.final.toFixed(1) ?? "N/A"}
-                      </TableCell>
-                       <TableCell className="text-right">
-                          <ChevronRight className="h-5 w-5 text-muted-foreground"/>
-                       </TableCell>
-                    </TableRow>
-                  ))}
+                  {subjects.map((subject) => {
+                    const average = calculateAverage(subject, currentData);
+                    return (
+                        <TableRow 
+                            key={subject} 
+                            onClick={() => setSelectedSubject(subject)}
+                            className={`cursor-pointer hover:bg-muted/50 ${selectedSubject === subject ? 'bg-muted/50' : ''}`}
+                        >
+                          <TableCell className="font-medium">{subject}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["1"][subject]?.final)}`}>{currentData["1"][subject]?.final.toFixed(1) ?? '-'}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["2"][subject]?.final)}`}>{currentData["2"][subject]?.final.toFixed(1) ?? '-'}</TableCell>
+                          <TableCell className={`text-right font-bold text-lg ${getGradeColor(average ?? 0)}`}>
+                            {average?.toFixed(1) ?? "N/A"}
+                          </TableCell>
+                           <TableCell className="text-right">
+                              <ChevronRight className="h-5 w-5 text-muted-foreground"/>
+                           </TableCell>
+                        </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             </CardContent>
@@ -196,7 +202,7 @@ export default function GradesView() {
                     </div>
                 </div>
                 <div>
-                     <h4 className="font-semibold mb-3 text-sm">Desglose de Evaluaciones</h4>
+                     <h4 className="font-semibold mb-3 text-sm">Desglose de Evaluaciones ({selectedTrimester}er Trim.)</h4>
                       <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                         {currentData[selectedTrimester as keyof typeof currentData][selectedSubject].evaluations.map((ev: any, index: number) => (
                            <AccordionItem value={`item-${index}`} key={ev.id}>
