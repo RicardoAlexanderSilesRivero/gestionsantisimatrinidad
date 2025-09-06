@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -30,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download, FileText, ChevronRight } from "lucide-react";
+import { Download, FileText, ChevronRight, Loader2 } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -62,7 +63,7 @@ const generateSubjectGrades = () => ({
     ]
 });
 
-const gradesData = {
+const generateGradesData = () => ({
     student: {
         "1": subjects.reduce((acc, subject) => {
             acc[subject] = generateSubjectGrades();
@@ -74,7 +75,8 @@ const gradesData = {
         }, {} as Record<string, any>),
          "3": {}
     }
-};
+});
+
 
 const getGradeColor = (grade: number) => {
   if (grade >= 9) return "text-green-500";
@@ -83,7 +85,9 @@ const getGradeColor = (grade: number) => {
   return "text-red-500";
 };
 
-const calculateAverage = (subject: string, data: typeof gradesData.student) => {
+type GradesData = ReturnType<typeof generateGradesData>;
+
+const calculateAverage = (subject: string, data: GradesData['student']) => {
     const grades = [];
     if(data["1"][subject]?.final) grades.push(data["1"][subject].final);
     if(data["2"][subject]?.final) grades.push(data["2"][subject].final);
@@ -95,8 +99,22 @@ const calculateAverage = (subject: string, data: typeof gradesData.student) => {
 export default function GradesView() {
   const { role } = useRole();
   const [selectedTrimester, setSelectedTrimester] = useState("2");
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(subjects[0]);
+  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [gradesData, setGradesData] = useState<GradesData | null>(null);
+
+  useEffect(() => {
+    setGradesData(generateGradesData());
+    setSelectedSubject(subjects[0]);
+  }, []);
   
+  if (!gradesData) {
+      return (
+          <div className="flex items-center justify-center h-[calc(100vh-10rem)]">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          </div>
+      );
+  }
+
   const currentData = gradesData.student;
   const historicGrades = subjects.map(subject => {
       const history = [];
@@ -240,4 +258,5 @@ export default function GradesView() {
       </div>
     </div>
   );
-}
+
+    
