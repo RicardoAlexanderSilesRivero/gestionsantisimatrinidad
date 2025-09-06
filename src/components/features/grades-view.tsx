@@ -73,24 +73,31 @@ const generateGradesData = () => ({
              acc[subject] = generateSubjectGrades();
             return acc;
         }, {} as Record<string, any>),
-         "3": {}
+         "3": subjects.reduce((acc, subject) => {
+            acc[subject] = generateSubjectGrades();
+           return acc;
+       }, {} as Record<string, any>),
     }
 });
 
 
 const getGradeColor = (grade: number) => {
   if (grade >= 90) return "text-green-500";
-  if (grade >= 70) return "text-blue-500";
-  if (grade >= 50) return "text-orange-500";
+  if (grade >= 80) return "text-blue-500";
+  if (grade >= 70) return "text-yellow-500";
   return "text-red-500";
 };
 
 type GradesData = ReturnType<typeof generateGradesData>;
 
-const calculateAverage = (subject: string, data: GradesData['student']) => {
+const calculateAverage = (subject: string, data: GradesData['student'], lastTrimester: number) => {
     const grades = [];
-    if(data["1"][subject]?.final) grades.push(data["1"][subject].final);
-    if(data["2"][subject]?.final) grades.push(data["2"][subject].final);
+    for (let i = 1; i <= lastTrimester; i++) {
+        const trimester = i.toString() as keyof typeof data;
+        if(data[trimester][subject]?.final) {
+            grades.push(data[trimester][subject].final);
+        }
+    }
     if (grades.length === 0) return null;
     const sum = grades.reduce((acc, grade) => acc + grade, 0);
     return Math.round(sum / grades.length);
@@ -117,12 +124,21 @@ export default function GradesView() {
   }
 
   const currentData = gradesData.student;
-  const historicGrades = subjects.map(subject => {
-      const history = [];
-      if(currentData["1"][subject]) history.push({ trimester: "Trimestre 1", grade: currentData["1"][subject]?.final || 0 });
-      if(currentData["2"][subject]) history.push({ trimester: "Trimestre 2", grade: currentData["2"][subject]?.final || 0 });
-      return { subject, history };
-  }).find(s => s.subject === selectedSubject)?.history || [];
+  const lastActiveTrimester = parseInt(selectedTrimester);
+
+  const getHistoricGrades = (subject: string) => {
+    const history = [];
+    for (let i = 1; i <= 3; i++) {
+        const trimester = i.toString() as keyof typeof currentData;
+        if(currentData[trimester][subject]) {
+            history.push({ trimester: `Trimestre ${i}`, grade: currentData[trimester][subject]?.final || 0 });
+        }
+    }
+    return history;
+  }
+  
+  const historicGrades = selectedSubject ? getHistoricGrades(selectedSubject) : [];
+
 
   return (
     <div className="space-y-6">
@@ -141,7 +157,7 @@ export default function GradesView() {
               <SelectContent>
                 <SelectItem value="1">1er Trimestre</SelectItem>
                 <SelectItem value="2">2do Trimestre</SelectItem>
-                <SelectItem value="3" disabled>3er Trimestre</SelectItem>
+                <SelectItem value="3">3er Trimestre</SelectItem>
               </SelectContent>
             </Select>
             <Button>
@@ -155,8 +171,8 @@ export default function GradesView() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Calificaciones del {selectedTrimester}er Trimestre</CardTitle>
-              <CardDescription>Haz clic en una materia para ver el detalle de evaluaciones y el progreso.</CardDescription>
+              <CardTitle>Calificaciones del Año</CardTitle>
+              <CardDescription>Haz clic en una materia para ver el detalle. Actualmente viendo hasta el {selectedTrimester}er Trimestre.</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -165,13 +181,18 @@ export default function GradesView() {
                     <TableHead>Asignatura</TableHead>
                     <TableHead className="text-center hidden sm:table-cell">1er Trim.</TableHead>
                     <TableHead className="text-center hidden sm:table-cell">2do Trim.</TableHead>
+                    <TableHead className="text-center hidden sm:table-cell">3er Trim.</TableHead>
                     <TableHead className="text-right">Promedio</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {subjects.map((subject) => {
-                    const average = calculateAverage(subject, currentData);
+                    const average = calculateAverage(subject, currentData, lastActiveTrimester);
+                    const trimester1Grade = lastActiveTrimester >= 1 ? currentData["1"][subject]?.final : null;
+                    const trimester2Grade = lastActiveTrimester >= 2 ? currentData["2"][subject]?.final : null;
+                    const trimester3Grade = lastActiveTrimester >= 3 ? currentData["3"][subject]?.final : null;
+
                     return (
                         <TableRow 
                             key={subject} 
@@ -179,8 +200,9 @@ export default function GradesView() {
                             className={`cursor-pointer hover:bg-muted/50 ${selectedSubject === subject ? 'bg-muted/50' : ''}`}
                         >
                           <TableCell className="font-medium">{subject}</TableCell>
-                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["1"][subject]?.final)}`}>{currentData["1"][subject]?.final ?? '-'}</TableCell>
-                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(currentData["2"][subject]?.final)}`}>{currentData["2"][subject]?.final ?? '-'}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(trimester1Grade ?? 0)}`}>{trimester1Grade ?? '-'}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(trimester2Grade ?? 0)}`}>{trimester2Grade ?? '-'}</TableCell>
+                          <TableCell className={`text-center hidden sm:table-cell font-semibold ${getGradeColor(trimester3Grade ?? 0)}`}>{trimester3Grade ?? '-'}</TableCell>
                           <TableCell className={`text-right font-bold text-lg ${getGradeColor(average ?? 0)}`}>
                             {average ?? "N/A"}
                           </TableCell>
@@ -200,22 +222,22 @@ export default function GradesView() {
           <Card>
             <CardHeader>
               <CardTitle>{selectedSubject ?? "Seleccione una materia"}</CardTitle>
-              <CardDescription>Detalle de evaluaciones y progreso.</CardDescription>
+              <CardDescription>Detalle de evaluaciones y progreso anual.</CardDescription>
             </CardHeader>
             <CardContent>
                 {selectedSubject && currentData[selectedTrimester as keyof typeof currentData][selectedSubject] ? (
                 <>
                 <div className="mb-6">
-                    <h4 className="font-semibold mb-2 text-sm">Gráfico de Progreso</h4>
+                    <h4 className="font-semibold mb-2 text-sm">Gráfico de Progreso Anual</h4>
                      <div className="h-[200px] text-xs">
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={historicGrades} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="trimester" />
+                                <XAxis dataKey="trimester" tick={{fontSize: 10}}/>
                                 <YAxis domain={[0, 100]}/>
                                 <Tooltip contentStyle={{backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))'}}/>
-                                <Legend />
-                                <Line type="monotone" dataKey="grade" name="Nota Final" stroke="hsl(var(--primary))" strokeWidth={2} />
+                                <Legend wrapperStyle={{fontSize: '12px'}}/>
+                                <Line type="monotone" dataKey="grade" name="Nota Final" stroke="hsl(var(--primary))" strokeWidth={2} activeDot={{ r: 8 }}/>
                             </LineChart>
                         </ResponsiveContainer>
                     </div>
@@ -260,5 +282,3 @@ export default function GradesView() {
     </div>
   );
 }
-
-    
