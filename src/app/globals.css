@@ -23,7 +23,13 @@
     --border: 136 25% 85%;
     --input: 136 25% 88%;
     --ring: 147 48% 49%;
-    --radius: 0.5rem;
+
+    --sidebar-background: 147 48% 49%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-border: 147 48% 55%;
+    --sidebar-accent: 147 48% 40%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-ring: 147 48% 60%;
   }
   .dark {
     --background: 147 20% 10%;
@@ -45,6 +51,13 @@
     --border: 147 20% 25%;
     --input: 147 20% 25%;
     --ring: 147 48% 49%;
+
+    --sidebar-background: 147 20% 10%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-border: 147 20% 25%;
+    --sidebar-accent: 147 20% 15%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-ring: 147 48% 49%;
   }
 }
 
