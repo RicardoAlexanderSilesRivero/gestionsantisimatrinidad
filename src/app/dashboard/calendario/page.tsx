@@ -13,7 +13,7 @@ import { DayContent, DayContentProps } from "react-day-picker";
 
 // Datos de ejemplo mejorados para simular una base de datos de eventos.
 const MOCK_EVENTS = [
-    { id: 1, date: "2024-09-10T10:30:00", title: "Examen Trimestral de Matemáticas", type: "exam", audience: ["student", "teacher"], course: "6to B", subject: "Matemáticas", description: "Evaluación final del primer trimestre." },
+    { id: 1, date: "2024-09-10T11:30:00", title: "Examen Trimestral de Matemáticas", type: "exam", audience: ["student", "teacher"], course: "6to B", subject: "Matemáticas", description: "Evaluación final del primer trimestre." },
     { id: 2, date: "2024-09-10T00:00:00", title: "Día del Maestro", type: "holiday", audience: ["teacher", "parent"], description: "Asueto para el personal docente." },
     { id: 3, date: "2024-09-15T19:00:00", title: "Reunión de Padres", type: "meeting", audience: ["parent", "teacher"], description: "Entrega de calificaciones y seguimiento académico." },
     { id: 4, date: "2024-09-25T23:59:00", title: "Entrega Ensayo de Historia", type: "task", audience: ["student"], course: "6to B", subject: "Historia" },
@@ -109,7 +109,8 @@ export default function CalendarPage() {
                 modifiersStyles={{
                     hasEvent: { 
                         fontWeight: 'bold', 
-                        color: 'hsl(var(--primary))'
+                        backgroundColor: 'hsl(var(--accent) / 0.1)',
+                        color: 'hsl(var(--accent-foreground))'
                     }
                 }}
                 components={{
