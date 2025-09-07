@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download, ChevronRight, Loader2, User, Brain, Hands, Compass, Star } from "lucide-react";
+import { Download, ChevronRight, Loader2, User, Brain, Hand, Compass, Star } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -68,7 +68,7 @@ const calculateAverage = (subject: string, data: GradesData['student'], lastTrim
 const dimensionConfig = {
     ser: { title: "Ser", icon: User },
     saber: { title: "Saber", icon: Brain },
-    hacer: { title: "Hacer", icon: Hands },
+    hacer: { title: "Hacer", icon: Hand },
     decidir: { title: "Decidir", icon: Compass },
     autoevaluacion: { title: "Autoevaluación", icon: Star },
 };
