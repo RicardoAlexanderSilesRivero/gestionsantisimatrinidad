@@ -1,0 +1,69 @@
+### Resumen General de la Plataforma
+
+La plataforma "Santísima Trinidad" es un **Sistema de Gestión Académica (SGA)** moderno y centralizado, diseñado para optimizar la interacción y la gestión de la información entre los tres pilares de la comunidad educativa: **profesores, estudiantes y padres de familia**.
+
+Su propósito principal es digitalizar y simplificar procesos que tradicionalmente son manuales y propensos a errores, como la calificación, la comunicación y el seguimiento del rendimiento, proporcionando a cada tipo de usuario un panel de control (dashboard) adaptado a sus necesidades específicas.
+
+### Stack Tecnológico: Lenguajes y Herramientas
+
+La plataforma está construida con un conjunto de tecnologías modernas, eficientes y escalables:
+
+*   **Framework Principal:** **Next.js 15** con el **App Router**. Esto significa que aprovecha las últimas características de React, como los **React Server Components (RSC)** para un rendimiento óptimo y una carga de página más rápida.
+*   **Lenguaje de Programación:** **TypeScript**. Todo el código está tipado, lo que reduce errores, mejora la mantenibilidad y facilita el desarrollo a largo plazo.
+*   **Librería de UI:** **React 18**. Utiliza los patrones más recientes de React, incluyendo Hooks y componentes funcionales.
+*   **Biblioteca de Componentes:** **ShadCN UI**. Proporciona un conjunto de componentes de interfaz de usuario hermosos, accesibles y personalizables (como botones, tablas, tarjetas, diálogos, etc.), que están construidos sobre Radix UI y Tailwind CSS.
+*   **Estilos (Styling):** **Tailwind CSS**. Permite un diseño rápido y coherente directamente en el código HTML/JSX, utilizando un enfoque de "utility-first". El tema de colores (verde y acentos) está centralizado en `src/app/globals.css`.
+*   **Iconografía:** **Lucide React**. Una biblioteca de íconos ligera, coherente y fácil de usar.
+*   **Inteligencia Artificial (IA):** **Genkit**. Se utiliza para funcionalidades de IA generativa. Específicamente, está configurado con el plugin de Google AI (`@genkit-ai/googleai`) para usar modelos como **Gemini** en tareas como la generación de informes de rendimiento personalizados.
+*   **Gráficos y Visualización de Datos:** **Recharts**. Una biblioteca para crear gráficos y visualizaciones de datos, como los gráficos de líneas para el progreso de las calificaciones.
+*   **Manejo de Formularios:** Se utiliza `react-hook-form` y `zod` para validaciones, aunque actualmente los formularios son simples.
+*   **Generación de Documentos:** Se usan las librerías `jspdf`, `jspdf-autotable` y `xlsx` para generar documentos PDF y archivos de Excel, como la libreta de calificaciones y el exportado para docentes.
+
+### Funcionalidades Detalladas por Módulo
+
+La plataforma se organiza en varios módulos accesibles desde el panel principal:
+
+1.  **Panel de Control (Dashboard):**
+    *   Es la página de inicio personalizada para cada rol (estudiante, padre, profesor).
+    *   Muestra un resumen de la información más relevante: promedio, próximos eventos, comunicados nuevos y accesos rápidos.
+
+2.  **Calificaciones:**
+    *   **Vista de Estudiante/Padre:** Permite ver las calificaciones por trimestre, con un promedio general y un desglose detallado por cada una de las 5 dimensiones bolivianas (Ser, Saber, Hacer, Decidir, Autoevaluación) para cada materia. Incluye un gráfico de progreso anual y la opción de descargar la libreta en PDF.
+    *   **Vista de Profesor:** Una potente interfaz tipo hoja de cálculo donde el profesor puede seleccionar su clase y el trimestre para ingresar las notas de cada estudiante en las 5 dimensiones. Calcula automáticamente la nota final y permite exportar la tabla a Excel.
+
+3.  **Asistencia:**
+    *   **Vista de Estudiante/Padre:** Muestra un historial de ausencias (justificadas e injustificadas) y un resumen estadístico.
+    *   **Vista de Profesor:** Una herramienta para tomar asistencia diaria. El profesor puede marcar a cada estudiante como "Presente", "Ausente" o "Tarde". Para ausencias y retrasos, puede añadir una descripción y marcar si la falta está justificada.
+
+4.  **Calendario Académico:**
+    *   Muestra un calendario interactivo con eventos importantes como exámenes, entrega de tareas, reuniones y feriados.
+    *   Los eventos se filtran automáticamente según el rol del usuario para mostrar solo la información relevante.
+    *   Los profesores tienen un botón para agregar nuevos eventos.
+
+5.  **Comunicados:**
+    *   Funciona como un centro de anuncios dividido por canales (un canal general institucional y un canal por cada materia).
+    *   Permite a la dirección y a los profesores enviar comunicados a estudiantes y padres, manteniendo a todos informados.
+
+6.  **Mis Clases (Solo Profesor):**
+    *   Permite al profesor gestionar los aspectos de cada una de sus clases.
+    *   Incluye pestañas para ver la lista de estudiantes, gestionar el plan de estudios (unidades temáticas) y administrar recursos de aprendizaje (subir PDFs, agregar enlaces, etc.).
+
+7.  **Informes de Rendimiento (IA):**
+    *   Utiliza **Genkit y Gemini** para generar informes narrativos y personalizados sobre el rendimiento académico de un estudiante, tanto trimestral como anualmente.
+    *   Analiza las calificaciones para generar texto que destaca fortalezas y áreas de mejora.
+
+### Alcances y Fortalezas
+
+*   **Alineada con el Sistema Boliviano:** Su mayor fortaleza es que el módulo de calificaciones está diseñado específicamente para el sistema de evaluación boliviano basado en las 5 dimensiones.
+*   **Experiencia de Usuario Moderna:** La interfaz es limpia, intuitiva y responsive, gracias a Next.js y ShadCN UI.
+*   **Automatización y Ahorro de Tiempo:** Automatiza tareas clave para los docentes, como el cálculo de promedios y la generación de informes.
+*   **Centralización:** Ofrece un único punto de acceso a toda la información académica relevante para cada usuario.
+*   **Extensible:** La base tecnológica es sólida y permite añadir fácilmente nuevas funcionalidades, como módulos de pago, tareas en línea, etc.
+
+### Limitaciones y Próximos Pasos
+
+*   **Autenticación y Datos Reales:** La plataforma actualmente opera con datos de prueba (`mock data`) y no tiene un sistema de inicio de sesión real. El siguiente paso sería integrar un sistema de autenticación (como Firebase Auth) y conectar la plataforma a una base de datos real (como Firestore).
+*   **Funcionalidades Incompletas:** Algunas acciones, como "Agregar Evento" en el calendario o "Subir Recurso" en "Mis Clases", tienen la interfaz visual pero aún no implementan la lógica de guardado en el backend.
+*   **Falta de Pruebas:** El proyecto no cuenta con un sistema de pruebas automatizadas (unitarias o de integración), lo cual sería crucial antes de un despliegue a producción.
+*   **Roles y Permisos Simplificados:** El sistema de roles actual es una simulación en el frontend. Un sistema real requeriría una gestión de permisos más robusta en el backend.
+*   **Notificaciones:** Aunque hay un ícono de notificaciones, no hay un sistema real implementado para enviar notificaciones push o por correo electrónico.
