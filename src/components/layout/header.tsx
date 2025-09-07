@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Bell } from "lucide-react";
@@ -17,7 +18,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useRole, Role } from "@/context/role-provider";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -34,14 +34,14 @@ export default function AppHeader() {
   const currentUser = userNames[role];
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 sticky top-0 z-30">
+    <header className="flex h-16 items-center gap-4 border-b bg-primary text-primary-foreground px-4 md:px-6 sticky top-0 z-30">
       <div className="md:hidden">
-        <SidebarTrigger />
+        <SidebarTrigger className="text-primary-foreground hover:text-primary-foreground/90 hover:bg-white/20"/>
       </div>
       <div className="flex-1" />
       <div className="flex items-center gap-2 md:gap-4">
         <Select value={role} onValueChange={(value) => setRole(value as Role)}>
-          <SelectTrigger className="w-[140px] md:w-[180px]">
+          <SelectTrigger className="w-[140px] md:w-[180px] bg-primary-foreground/10 border-primary-foreground/30 text-primary-foreground focus:ring-primary-foreground/50">
             <SelectValue placeholder="Seleccionar rol" />
           </SelectTrigger>
           <SelectContent>
@@ -51,7 +51,7 @@ export default function AppHeader() {
           </SelectContent>
         </Select>
 
-        <Button variant="ghost" size="icon" className="rounded-full relative">
+        <Button variant="ghost" size="icon" className="rounded-full relative text-primary-foreground hover:text-primary-foreground/90 hover:bg-white/20">
             <Bell className="h-5 w-5" />
             <span className="sr-only">Notificaciones</span>
             <span className="absolute top-1 right-1 flex h-2.5 w-2.5">
@@ -62,8 +62,8 @@ export default function AppHeader() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <Avatar className="h-9 w-9 border-2 border-primary/50">
+            <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/20">
+              <Avatar className="h-9 w-9 border-2 border-primary-foreground/50">
                 <AvatarImage src={`https://i.pravatar.cc/150?u=${currentUser.email}`} alt={currentUser.name} />
                 <AvatarFallback>{currentUser.name.charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
