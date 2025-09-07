@@ -67,7 +67,7 @@ export default function AppSidebar() {
       <SidebarHeader className="border-b">
         <Link href="/dashboard" className="flex items-center gap-2 p-2" >
             <GraduationCap className="w-8 h-8 text-primary" />
-            <span className="text-xl font-semibold font-headline">Nexus Educativo</span>
+            <span className="text-xl font-semibold font-headline">Santísima Trinidad</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

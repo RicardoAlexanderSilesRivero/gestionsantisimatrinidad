@@ -14,7 +14,7 @@ export default function LoginPage() {
           <div className="space-y-2 text-center">
              <div className="flex justify-center items-center gap-3">
                 <GraduationCap className="h-10 w-10 text-primary" />
-                <h1 className="text-4xl font-bold font-headline">Nexus Educativo</h1>
+                <h1 className="text-4xl font-bold font-headline">Santísima Trinidad</h1>
              </div>
             <p className="text-balance text-muted-foreground">
               La plataforma integral para la comunidad escolar.

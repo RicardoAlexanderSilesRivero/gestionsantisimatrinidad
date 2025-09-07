@@ -112,8 +112,11 @@ export default function GradesView() {
   const [gradesData, setGradesData] = useState<GradesData | null>(null);
 
   useEffect(() => {
-      setGradesData(generateGradesData());
-      setSelectedSubject(subjects[0]);
+    // We are generating the data on the client side to avoid hydration errors
+    setTimeout(() => {
+        setGradesData(generateGradesData());
+        setSelectedSubject(subjects[0]);
+    }, 500)
   }, []);
 
   if (!gradesData) {
@@ -228,7 +231,7 @@ export default function GradesView() {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor("#808080");
-        const footerText = `Nexus Educativo - Plataforma de Gestión Académica`;
+        const footerText = `Santísima Trinidad - Plataforma de Gestión Académica`;
         doc.text(footerText, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
     }
 

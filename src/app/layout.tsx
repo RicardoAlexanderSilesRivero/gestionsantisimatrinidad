@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Nexus Educativo',
+  title: 'Santísima Trinidad',
   description: 'Plataforma integral para la comunicación, la gestión académica y el aprendizaje.',
 };
 
