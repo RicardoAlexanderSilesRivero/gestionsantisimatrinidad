@@ -34,11 +34,11 @@ import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
 
 const MOCK_ABSENCES = [
-  { date: "2024-08-12", subject: "Matemáticas", status: "unjustified", trimester: "3" },
-  { date: "2024-08-05", subject: "Física", status: "justified", trimester: "3" },
-  { date: "2024-06-20", subject: "Química", status: "unjustified", trimester: "2" },
-  { date: "2024-05-15", subject: "Historia", status: "unjustified", trimester: "2" },
-  { date: "2024-03-10", subject: "Biología", status: "justified", trimester: "1" },
+  { date: "2024-08-12", subject: "Todas", status: "unjustified", trimester: "3", description: "Ausencia de día completo." },
+  { date: "2024-08-05", subject: "Física", status: "justified", trimester: "3", description: "Cita médica." },
+  { date: "2024-06-20", subject: "Química, Biología", status: "unjustified", trimester: "2", description: "Falta a últimas 2 horas." },
+  { date: "2024-05-15", subject: "Todas", status: "unjustified", trimester: "2", description: "Ausencia de día completo." },
+  { date: "2024-03-10", subject: "Matemáticas", status: "justified", trimester: "1", description: "Cita médica." },
 ];
 
 const MOCK_STUDENTS_6B = [
@@ -95,7 +95,8 @@ const ParentStudentView = () => {
                         <TableHeader>
                         <TableRow>
                             <TableHead>Fecha</TableHead>
-                            <TableHead>Materia</TableHead>
+                            <TableHead>Materia(s)</TableHead>
+                            <TableHead>Descripción</TableHead>
                             <TableHead className="text-right">Estado</TableHead>
                         </TableRow>
                         </TableHeader>
@@ -105,6 +106,7 @@ const ParentStudentView = () => {
                             <TableRow key={absence.date}>
                                 <TableCell className="font-medium">{new Date(absence.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
                                 <TableCell>{absence.subject}</TableCell>
+                                <TableCell className="text-muted-foreground">{absence.description}</TableCell>
                                 <TableCell className="text-right">
                                 <Badge variant={absence.status === "justified" ? "secondary" : "destructive"}>
                                     {absence.status === "justified" ? "Justificada" : "Injustificada"}
@@ -114,7 +116,7 @@ const ParentStudentView = () => {
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={3} className="text-center h-24">
+                                <TableCell colSpan={4} className="text-center h-24">
                                     No hay inasistencias registradas para este trimestre.
                                 </TableCell>
                            </TableRow>
@@ -233,5 +235,3 @@ export default function AttendancePage() {
   }
   return <ParentStudentView />;
 }
-
-    
