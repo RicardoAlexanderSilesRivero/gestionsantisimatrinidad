@@ -176,8 +176,8 @@ export default function AutomatedReportView() {
             const splitText = doc.splitTextToSize(reportText, 180);
             doc.text(splitText, 14, headerY + 25);
 
-            // Grades Table
-            const lastTableY = doc.previousAutoTable.finalY || headerY + 25 + splitText.length * 5;
+            // Get Y position after the text
+            const finalY = (doc as any).lastAutoTable.finalY || headerY + 25 + (splitText.length * 5);
             
             const calculateAverage = (subject: string, data: Record<string, Record<string, number>>, lastTrimester: number) => {
                 const grades = [];
@@ -212,12 +212,12 @@ export default function AutomatedReportView() {
             ]);
 
             autoTable(doc, {
-                startY: lastTableY + 15,
+                startY: finalY + 10,
                 head: [['Asignatura', '1er Trim.', '2do Trim.', '3er Trim.', 'Promedio']],
                 body: tableData,
                 theme: 'grid',
                 headStyles: { fillColor: primaryColor, textColor: "#ffffff", fontStyle: 'bold' },
-                styles: { cellPadding: 3, fontSize: 10 },
+                styles: { cellPadding: 2.5, fontSize: 9 },
                 didParseCell: function (data) {
                     if (data.section === 'body' && data.column.index >= 1) {
                          const grade = parseInt(data.cell.text[0], 10);
