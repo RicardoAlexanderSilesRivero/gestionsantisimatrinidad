@@ -1,6 +1,3 @@
-
-'use server';
-
 /**
  * @fileOverview Implements an AI flow to generate a personalized annual performance summary
  * for a student based on their grades throughout the year.
