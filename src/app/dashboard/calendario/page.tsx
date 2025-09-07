@@ -41,8 +41,11 @@ export default function CalendarPage() {
   const MOCK_EVENTS = useMemo(() => generateMockEvents(), []);
 
   useEffect(() => {
-    setDate(new Date());
-  }, []);
+    // Retrasa la inicialización de la fecha al cliente para evitar errores de hidratación
+    if (!date) {
+        setDate(new Date());
+    }
+  }, [date]);
 
   const filteredEvents = useMemo(() => {
     return MOCK_EVENTS.filter(event => {
@@ -64,10 +67,10 @@ export default function CalendarPage() {
   }
 
   const CustomDay = (props: DayContentProps) => {
-    const dayEvents = MOCK_EVENTS.filter(event => {
+    const dayEvents = useMemo(() => MOCK_EVENTS.filter(event => {
         const roleMatch = event.audience.includes(role) || event.audience.includes("all");
         return isSameDay(event.date, props.date) && roleMatch;
-    });
+    }), [props.date]);
 
     const filteredDayEvents = dayEvents.filter(event => filter === 'all' || event.type === filter);
 
@@ -86,96 +89,94 @@ export default function CalendarPage() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-       <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
-        <div>
-          <h1 className="text-3xl font-bold font-headline">Calendario Académico</h1>
-          <p className="text-muted-foreground">
-            Organiza y visualiza los eventos importantes del año escolar.
-          </p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2">
-            {role === 'teacher' && (
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4"/>
-                Agregar Evento
-              </Button>
-            )}
-            {role !== 'teacher' && (
-              <ToggleGroup type="single" defaultValue="all" value={filter} onValueChange={(value: EventType | 'all') => value && setFilter(value)} className="justify-start">
-                  <ToggleGroupItem value="all" aria-label="Ver todos">Todos</ToggleGroupItem>
-                  <ToggleGroupItem value="exam" aria-label="Filtrar por exámenes">Exámenes</ToggleGroupItem>
-                  <ToggleGroupItem value="task" aria-label="Filtrar por tareas">Tareas</ToggleGroupItem>
-              </ToggleGroup>
-            )}
-        </div>
-      </div>
+  if (!date) {
+      return (
+          <div className="flex items-center justify-center h-[calc(100vh-10rem)]">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          </div>
+      );
+  }
 
-      <Card className="shadow-md max-w-5xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-3 border-r">
-            {date ? (
-             <Calendar
-                mode="single"
-                selected={date}
-                onSelect={handleDateSelect}
-                className="p-4"
-                locale={es}
-                components={{
-                  DayContent: CustomDay,
-                }}
-            />
-            ) : (
-                <div className="flex items-center justify-center h-full min-h-[25rem]">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                </div>
-            )}
-          </div>
-          <div className="lg:col-span-2">
-            <CardHeader>
-                <CardTitle className="capitalize">
-                  {date ? format(date, "eeee, d 'de' MMMM", { locale: es }) : "Seleccione una fecha"}
-                </CardTitle>
-                <CardDescription>Eventos programados para hoy.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="min-h-[25rem] max-h-[25rem] overflow-y-auto pr-2 space-y-4">
-                {!date ? (
-                     <div className="flex items-center justify-center h-full text-muted-foreground">
-                        <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                        Cargando...
-                    </div>
-                ): eventsForSelectedDay.length > 0 ? (
-                    eventsForSelectedDay.map(event => {
-                        const config = eventTypeConfig[event.type as EventType];
-                        const Icon = config.icon;
-                        return (
-                             <div key={event.id} className="flex items-start gap-4 p-3 rounded-lg bg-secondary">
-                                <div className={`flex-shrink-0 mt-1 h-3 w-3 rounded-full ${config.color}`}></div>
-                                <div className="flex-1">
-                                    <p className="font-semibold">{event.title}</p>
-                                    <p className="text-sm text-muted-foreground">{event.description}</p>
-                                    <div className="flex items-center text-xs text-muted-foreground mt-2">
-                                        <Clock className="h-3 w-3 mr-1.5"/>
-                                        <span>{format(event.date, "HH:mm")}</span>
-                                        {event.subject && <span className="mx-2">|</span>}
-                                        {event.subject && <span>{event.subject}</span>}
-                                    </div>
-                                </div>
-                             </div>
-                        )
-                    })
-                ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground text-center">
-                        <p>No hay eventos programados para este día.</p>
-                    </div>
+
+  return (
+    <Card className="max-w-5xl mx-auto w-full">
+      <CardHeader>
+        <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
+            <div>
+              <h1 className="text-3xl font-bold font-headline">Calendario Académico</h1>
+              <p className="text-muted-foreground">
+                Organiza y visualiza los eventos importantes del año escolar.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+                {role === 'teacher' && (
+                  <Button>
+                    <PlusCircle className="mr-2 h-4 w-4"/>
+                    Agregar Evento
+                  </Button>
                 )}
-                </div>
-            </CardContent>
-          </div>
+                {role !== 'teacher' && (
+                  <ToggleGroup type="single" defaultValue="all" value={filter} onValueChange={(value: EventType | 'all') => value && setFilter(value)} className="justify-start">
+                      <ToggleGroupItem value="all" aria-label="Ver todos">Todos</ToggleGroupItem>
+                      <ToggleGroupItem value="exam" aria-label="Filtrar por exámenes">Exámenes</ToggleGroupItem>
+                      <ToggleGroupItem value="task" aria-label="Filtrar por tareas">Tareas</ToggleGroupItem>
+                  </ToggleGroup>
+                )}
+            </div>
         </div>
-      </Card>
-    </div>
+      </CardHeader>
+      <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+              <div className="md:col-span-3">
+                 <div className="p-4 border rounded-lg">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={handleDateSelect}
+                        className="p-0"
+                        locale={es}
+                        components={{
+                          DayContent: CustomDay,
+                        }}
+                    />
+                 </div>
+              </div>
+              <div className="md:col-span-2">
+                <div className="space-y-4">
+                  <h3 className="text-xl font-semibold capitalize">
+                      {format(date, "eeee, d 'de' MMMM", { locale: es })}
+                  </h3>
+                  <div className="border rounded-lg min-h-[25rem] max-h-[25rem] overflow-y-auto pr-2 p-4 space-y-4">
+                      {eventsForSelectedDay.length > 0 ? (
+                          eventsForSelectedDay.map(event => {
+                              const config = eventTypeConfig[event.type as EventType];
+                              const Icon = config.icon;
+                              return (
+                                   <div key={event.id} className="flex items-start gap-4 p-3 rounded-lg bg-secondary">
+                                      <div className={`flex-shrink-0 mt-1 h-3 w-3 rounded-full ${config.color}`}></div>
+                                      <div className="flex-1">
+                                          <p className="font-semibold">{event.title}</p>
+                                          <p className="text-sm text-muted-foreground">{event.description}</p>
+                                          <div className="flex items-center text-xs text-muted-foreground mt-2">
+                                              <Clock className="h-3 w-3 mr-1.5"/>
+                                              <span>{format(event.date, "HH:mm")}</span>
+                                              {event.subject && <span className="mx-2">|</span>}
+                                              {event.subject && <span>{event.subject}</span>}
+                                          </div>
+                                      </div>
+                                   </div>
+                              )
+                          })
+                      ) : (
+                          <div className="flex items-center justify-center h-full text-muted-foreground text-center">
+                              <p>No hay eventos programados para este día.</p>
+                          </div>
+                      )}
+                  </div>
+                </div>
+              </div>
+          </div>
+      </CardContent>
+    </Card>
   );
 }
