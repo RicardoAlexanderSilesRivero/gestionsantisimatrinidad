@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/context/role-provider";
 import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
-import { Calendar, CalendarProps } from "@/components/ui/calendar";
+import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { DayContent, DayContentProps } from "react-day-picker";
 
@@ -32,9 +32,14 @@ type EventType = keyof typeof eventTypeConfig;
 
 export default function CalendarPage() {
   const { role } = useRole();
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   
+  useEffect(() => {
+    // Set the date on the client-side to avoid hydration mismatch
+    setDate(new Date());
+  }, []);
+
   const filteredEvents = useMemo(() => {
     return MOCK_EVENTS.filter(event => 
       event.audience.includes(role) || event.audience.includes("all")
@@ -121,7 +126,7 @@ export default function CalendarPage() {
             </CardHeader>
             <CardContent>
                 <div className="min-h-[25rem] max-h-[25rem] overflow-y-auto pr-2 space-y-4">
-                {isLoading ? (
+                {isLoading || !date ? (
                      <div className="flex items-center justify-center h-full text-muted-foreground">
                         <Loader2 className="h-6 w-6 animate-spin mr-2" />
                         Cargando...
@@ -159,4 +164,3 @@ export default function CalendarPage() {
     </div>
   );
 }
-
