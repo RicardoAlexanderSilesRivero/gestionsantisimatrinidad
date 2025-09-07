@@ -70,7 +70,7 @@ export default function CalendarPage() {
     const dayEvents = useMemo(() => MOCK_EVENTS.filter(event => {
         const roleMatch = event.audience.includes(role) || event.audience.includes("all");
         return isSameDay(event.date, props.date) && roleMatch;
-    }), [props.date]);
+    }), [props.date, role, MOCK_EVENTS]);
 
     const filteredDayEvents = dayEvents.filter(event => filter === 'all' || event.type === filter);
 
@@ -149,7 +149,7 @@ export default function CalendarPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="border rounded-lg min-h-[28rem] max-h-[28rem] overflow-y-auto pr-2 p-4 space-y-4">
+            <div className="border rounded-lg max-h-[28rem] overflow-y-auto pr-2 p-4 space-y-4">
                 {eventsForSelectedDay.length > 0 ? (
                     eventsForSelectedDay.map(event => {
                         const config = eventTypeConfig[event.type as EventType];
@@ -171,7 +171,7 @@ export default function CalendarPage() {
                         )
                     })
                 ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground text-center">
+                    <div className="flex items-center justify-center h-full text-muted-foreground text-center py-12">
                         <p>No hay eventos programados para este día.</p>
                     </div>
                 )}
