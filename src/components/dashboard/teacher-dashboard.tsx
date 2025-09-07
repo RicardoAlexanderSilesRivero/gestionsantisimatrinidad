@@ -1,5 +1,5 @@
 
-import { Users, ClipboardList, MessageSquare, Calendar, ArrowRight, BookOpen } from "lucide-react";
+import { Users, ClipboardList, MessageSquare, Calendar, ArrowRight, BookOpen, BookCopy } from "lucide-react";
 import { InfoCard } from "@/components/info-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "../ui/button";
@@ -82,7 +82,13 @@ export default function TeacherDashboard() {
             <CardTitle>Accesos Rápidos</CardTitle>
             <CardDescription>Herramientas principales para su gestión diaria.</CardDescription>
         </CardHeader>
-        <CardContent className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <CardContent className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+             <Link href="/dashboard/mis-clases">
+                <Button variant="outline" className="w-full h-24 flex flex-col gap-2">
+                    <BookCopy className="w-8 h-8 text-primary"/>
+                    <span className="text-base">Mis Clases</span>
+                </Button>
+            </Link>
             <Link href="/dashboard/calificaciones">
                 <Button variant="outline" className="w-full h-24 flex flex-col gap-2">
                     <ClipboardList className="w-8 h-8 text-primary"/>

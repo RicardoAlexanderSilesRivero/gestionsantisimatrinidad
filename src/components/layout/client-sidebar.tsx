@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Users,
   Megaphone,
+  BookCopy,
 } from "lucide-react";
 import Image from "next/image";
 import { useRole } from "@/context/role-provider";
@@ -34,6 +35,7 @@ const studentNav = [
 
 const teacherNav = [
   { name: "Panel", href: "/dashboard", icon: Home },
+  { name: "Mis Clases", href: "/dashboard/mis-clases", icon: BookCopy },
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Asistencia", href: "/dashboard/asistencia", icon: Users },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
@@ -75,7 +77,7 @@ export default function AppSidebar() {
             <SidebarMenuItem key={item.name}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname.startsWith(item.href)}
+                  isActive={pathname.startsWith(item.href) && (item.href !== "/dashboard" || pathname === "/dashboard")}
                   tooltip={item.name}
                   asChild
                 >
