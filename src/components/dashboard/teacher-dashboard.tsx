@@ -40,12 +40,12 @@ export default function TeacherDashboard() {
                 {recentAnnouncements.map((item) => (
                     <Link href={`/dashboard/comunicados/${item.id}`} key={item.id}>
                         <div className="flex items-center gap-4 p-3 bg-secondary rounded-lg hover:bg-muted/80 transition-colors">
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                                 <div className="flex justify-between items-center">
                                     <p className="font-semibold">{item.subject}</p>
                                     <p className="text-xs text-muted-foreground">{item.time}</p>
                                 </div>
-                                <p className="text-sm text-muted-foreground truncate">{item.message}</p>
+                                <p className="text-sm text-muted-foreground break-words">{item.message}</p>
                             </div>
                             <ArrowRight className="h-5 w-5 text-muted-foreground" />
                         </div>
