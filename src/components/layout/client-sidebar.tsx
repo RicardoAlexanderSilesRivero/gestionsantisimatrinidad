@@ -28,7 +28,7 @@ const studentNav = [
   { name: "Panel", href: "/dashboard", icon: Home },
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
-  { name: "Mensajes", href: "/dashboard/mensajes", icon: MessageCircle },
+  { name: "Comunicados", href: "/dashboard/mensajes", icon: MessageCircle },
 ];
 
 const teacherNav = [
@@ -36,7 +36,7 @@ const teacherNav = [
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Asistencia", href: "/dashboard/asistencia", icon: Users },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
-  { name: "Mensajes", href: "/dashboard/mensajes", icon: MessageCircle },
+  { name: "Comunicados", href: "/dashboard/mensajes", icon: MessageCircle },
   { name: "Informes", href: "/dashboard/informe-rendimiento", icon: Book },
 ];
 
@@ -45,7 +45,7 @@ const parentNav = [
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Asistencia", href: "/dashboard/asistencia", icon: Users },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
-  { name: "Mensajes", href: "/dashboard/mensajes", icon: MessageCircle },
+  { name: "Comunicados", href: "/dashboard/mensajes", icon: MessageCircle },
   { name: "Informes", href: "/dashboard/informe-rendimiento", icon: Book },
 ];
 
