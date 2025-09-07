@@ -6,11 +6,12 @@ import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/context/role-provider";
-import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
+import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle, Filter } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { DayContentProps } from "react-day-picker";
 import { DayContent } from "react-day-picker";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const eventTypeConfig = {
     exam: { icon: BookOpen, color: "bg-red-500", label: "Examen" },
@@ -37,6 +38,7 @@ const generateMockEvents = () => {
 export default function CalendarPage() {
   const { role } = useRole();
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const [filter, setFilter] = useState<EventType | 'all'>('all');
   const MOCK_EVENTS = useMemo(() => generateMockEvents(), []);
 
   useEffect(() => {
@@ -44,10 +46,12 @@ export default function CalendarPage() {
   }, []);
 
   const filteredEvents = useMemo(() => {
-    return MOCK_EVENTS.filter(event => 
-      event.audience.includes(role) || event.audience.includes("all")
-    );
-  }, [role, MOCK_EVENTS]);
+    return MOCK_EVENTS.filter(event => {
+      const roleMatch = event.audience.includes(role) || event.audience.includes("all");
+      const filterMatch = filter === 'all' || event.type === filter;
+      return roleMatch && filterMatch;
+    });
+  }, [role, filter, MOCK_EVENTS]);
 
   const eventsForSelectedDay = useMemo(() => {
     if (!date) return [];
@@ -61,13 +65,19 @@ export default function CalendarPage() {
   }
 
   const CustomDay = (props: DayContentProps) => {
-    const dayEvents = filteredEvents.filter(event => isSameDay(event.date, props.date));
+    const dayEvents = MOCK_EVENTS.filter(event => {
+        const roleMatch = event.audience.includes(role) || event.audience.includes("all");
+        return isSameDay(event.date, props.date) && roleMatch;
+    });
+
+    const filteredDayEvents = dayEvents.filter(event => filter === 'all' || event.type === filter);
+
     return (
         <div className="relative h-full w-full flex items-center justify-center">
             <DayContent {...props} />
-            {dayEvents.length > 0 && (
+            {filteredDayEvents.length > 0 && (
                 <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex space-x-1">
-                {dayEvents.slice(0, 3).map(event => {
+                {filteredDayEvents.slice(0, 3).map(event => {
                      const config = eventTypeConfig[event.type as EventType];
                      return <div key={event.id} className={`h-1.5 w-1.5 rounded-full ${config.color}`}></div>
                 })}
@@ -79,19 +89,28 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
-       <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
+       <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
         <div>
           <h1 className="text-3xl font-bold font-headline">Calendario Académico</h1>
           <p className="text-muted-foreground">
             Organiza y visualiza los eventos importantes del año escolar.
           </p>
         </div>
-        {role === 'teacher' && (
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4"/>
-            Agregar Evento
-          </Button>
-        )}
+        <div className="flex flex-col sm:flex-row gap-2">
+            {role === 'teacher' && (
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4"/>
+                Agregar Evento
+              </Button>
+            )}
+            {role !== 'teacher' && (
+              <ToggleGroup type="single" defaultValue="all" value={filter} onValueChange={(value: EventType | 'all') => value && setFilter(value)} className="justify-start">
+                  <ToggleGroupItem value="all" aria-label="Ver todos">Todos</ToggleGroupItem>
+                  <ToggleGroupItem value="exam" aria-label="Filtrar por exámenes">Exámenes</ToggleGroupItem>
+                  <ToggleGroupItem value="task" aria-label="Filtrar por tareas">Tareas</ToggleGroupItem>
+              </ToggleGroup>
+            )}
+        </div>
       </div>
 
       <Card className="shadow-md">
