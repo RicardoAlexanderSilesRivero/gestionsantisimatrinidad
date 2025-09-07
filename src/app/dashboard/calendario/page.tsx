@@ -33,11 +33,11 @@ type EventType = keyof typeof eventTypeConfig;
 export default function CalendarPage() {
   const { role } = useRole();
   const [date, setDate] = useState<Date | undefined>(undefined);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   
   useEffect(() => {
-    // Set the date on the client-side to avoid hydration mismatch
     setDate(new Date());
+    setIsLoading(false);
   }, []);
 
   const filteredEvents = useMemo(() => {
@@ -56,7 +56,6 @@ export default function CalendarPage() {
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setIsLoading(true);
     setDate(selectedDate);
-    // Simula una carga de datos al seleccionar un día
     setTimeout(() => setIsLoading(false), 300);
   }
 
@@ -97,6 +96,7 @@ export default function CalendarPage() {
       <Card className="shadow-md">
         <div className="grid grid-cols-1 lg:grid-cols-3">
           <div className="lg:col-span-2 lg:border-r">
+            {date && (
              <Calendar
                 mode="single"
                 selected={date}
@@ -116,6 +116,7 @@ export default function CalendarPage() {
                   DayContent: CustomDay,
                 }}
             />
+            )}
           </div>
           <div className="lg:col-span-1">
             <CardHeader>
