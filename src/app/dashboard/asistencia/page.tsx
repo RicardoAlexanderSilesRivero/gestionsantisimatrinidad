@@ -304,6 +304,7 @@ const TeacherView = () => {
     );
 };
 
+
 export default function AttendancePage() {
   const { role } = useRole();
 
@@ -312,5 +313,3 @@ export default function AttendancePage() {
   }
   return <ParentStudentView />;
 }
-
-    
