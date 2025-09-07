@@ -6,7 +6,7 @@ import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/context/role-provider";
-import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
+import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle, Star } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { DayContentProps, DayContent } from "react-day-picker";
@@ -17,7 +17,7 @@ const eventTypeConfig = {
     task: { icon: BookOpen, color: "bg-yellow-500", label: "Tarea" },
     meeting: { icon: Users, color: "bg-blue-500", label: "Reunión" },
     holiday: { icon: CalendarIcon, color: "bg-green-500", label: "Feriado" },
-    event: { icon: CalendarIcon, color: "bg-purple-500", label: "Evento" }
+    event: { icon: Star, color: "bg-purple-500", label: "Evento Especial" }
 };
 
 type EventType = keyof typeof eventTypeConfig;
@@ -119,6 +119,7 @@ export default function CalendarPage() {
                     <ToggleGroupItem value="all" aria-label="Ver todos">Todos</ToggleGroupItem>
                     <ToggleGroupItem value="exam" aria-label="Filtrar por exámenes">Exámenes</ToggleGroupItem>
                     <ToggleGroupItem value="task" aria-label="Filtrar por tareas">Tareas</ToggleGroupItem>
+                    <ToggleGroupItem value="event" aria-label="Filtrar por eventos especiales">Especiales</ToggleGroupItem>
                 </ToggleGroup>
               )}
           </div>
