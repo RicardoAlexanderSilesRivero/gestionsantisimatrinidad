@@ -1,15 +1,237 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+
+"use client";
+
+import { useState } from "react";
+import { useRole } from "@/context/role-provider";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Calendar as CalendarIcon, CheckCircle, XCircle, Clock, UserCheck, BookOpen, Users } from "lucide-react";
+import { InfoCard } from "@/components/info-card";
+import { Calendar } from "@/components/ui/calendar";
+import { Label } from "@/components/ui/label";
+
+const MOCK_ABSENCES = [
+  { date: "2024-08-12", subject: "Matemáticas", status: "unjustified", trimester: "3" },
+  { date: "2024-08-05", subject: "Física", status: "justified", trimester: "3" },
+  { date: "2024-06-20", subject: "Química", status: "unjustified", trimester: "2" },
+  { date: "2024-05-15", subject: "Historia", status: "unjustified", trimester: "2" },
+  { date: "2024-03-10", subject: "Biología", status: "justified", trimester: "1" },
+];
+
+const MOCK_STUDENTS_6B = [
+    { id: "001", name: "Ricardo Alexander Siles Rivero" },
+    { id: "002", name: "Ana Sofía Flores" },
+    { id: "003", name: "Carlos Daniel Paredes" },
+    { id: "004", name: "Valeria Rojas" },
+    { id: "005", name: "Mateo Quispe" },
+];
+
+const ParentStudentView = () => {
+    const [selectedTrimester, setSelectedTrimester] = useState("3");
+
+    const filteredAbsences = MOCK_ABSENCES.filter(
+        (absence) => absence.trimester === selectedTrimester
+    );
+
+    const totalAbsences = filteredAbsences.length;
+    const justified = filteredAbsences.filter(a => a.status === 'justified').length;
+    const unjustified = totalAbsences - justified;
+
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                 <div>
+                    <h1 className="text-3xl font-bold font-headline">Registro de Asistencia</h1>
+                    <p className="text-muted-foreground">Consulta el historial de asistencias y ausencias.</p>
+                </div>
+                <Select value={selectedTrimester} onValueChange={setSelectedTrimester}>
+                    <SelectTrigger className="w-[200px]">
+                        <SelectValue placeholder="Seleccionar Trimestre" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="1">1er Trimestre</SelectItem>
+                        <SelectItem value="2">2do Trimestre</SelectItem>
+                        <SelectItem value="3">3er Trimestre</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+                <InfoCard title="Asistencia General" value="98%" icon={UserCheck} details="Porcentaje del trimestre" />
+                <InfoCard title="Ausencias Justificadas" value={justified.toString()} icon={CheckCircle} details={`En el ${selectedTrimester}er Trimestre`} />
+                <InfoCard title="Ausencias Injustificadas" value={unjustified.toString()} icon={XCircle} details={`En el ${selectedTrimester}er Trimestre`} />
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Detalle de Inasistencias</CardTitle>
+                    <CardDescription>
+                        Listado de todas las ausencias registradas en el trimestre seleccionado.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                        <TableRow>
+                            <TableHead>Fecha</TableHead>
+                            <TableHead>Materia</TableHead>
+                            <TableHead className="text-right">Estado</TableHead>
+                        </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                        {filteredAbsences.length > 0 ? (
+                            filteredAbsences.map((absence) => (
+                            <TableRow key={absence.date}>
+                                <TableCell className="font-medium">{new Date(absence.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                                <TableCell>{absence.subject}</TableCell>
+                                <TableCell className="text-right">
+                                <Badge variant={absence.status === "justified" ? "secondary" : "destructive"}>
+                                    {absence.status === "justified" ? "Justificada" : "Injustificada"}
+                                </Badge>
+                                </TableCell>
+                            </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={3} className="text-center h-24">
+                                    No hay inasistencias registradas para este trimestre.
+                                </TableCell>
+                           </TableRow>
+                        )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </div>
+    );
+};
+
+const TeacherView = () => {
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+    const [selectedCourse, setSelectedCourse] = useState("6B");
+    
+    return (
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-3xl font-bold font-headline">Registrar Asistencia</h1>
+                <p className="text-muted-foreground">Seleccione el curso y la fecha para tomar asistencia.</p>
+            </div>
+             <div className="grid md:grid-cols-3 gap-6 items-start">
+                <div className="md:col-span-1 space-y-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Seleccionar Curso</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Seleccionar Curso" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="6B">6to 'B' de Secundaria</SelectItem>
+                                    <SelectItem value="5A">5to 'A' de Secundaria</SelectItem>
+                                    <SelectItem value="4C">4to 'C' de Secundaria</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Seleccionar Fecha</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-0 flex justify-center">
+                            <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={setSelectedDate}
+                                disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                                initialFocus
+                            />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="md:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Lista de Estudiantes - {selectedCourse}</CardTitle>
+                            <CardDescription>
+                                {selectedDate ? selectedDate.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : "Seleccione una fecha"}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form>
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Estudiante</TableHead>
+                                            <TableHead className="text-center w-[100px]">Presente</TableHead>
+                                            <TableHead className="text-center w-[100px]">Ausente</TableHead>
+                                            <TableHead className="text-center w-[100px]">Tarde</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {MOCK_STUDENTS_6B.map((student) => (
+                                            <TableRow key={student.id}>
+                                                <TableCell className="font-medium">{student.name}</TableCell>
+                                                <TableCell>
+                                                     <RadioGroup defaultValue={`presente-${student.id}`} name={`asistencia-${student.id}`} className="flex justify-center">
+                                                        <RadioGroupItem value={`presente-${student.id}`} id={`presente-${student.id}`} />
+                                                     </RadioGroup>
+                                                </TableCell>
+                                                <TableCell>
+                                                     <RadioGroup name={`asistencia-${student.id}`} className="flex justify-center">
+                                                        <RadioGroupItem value={`ausente-${student.id}`} id={`ausente-${student.id}`} />
+                                                     </RadioGroup>
+                                                </TableCell>
+                                                <TableCell>
+                                                     <RadioGroup name={`asistencia-${student.id}`} className="flex justify-center">
+                                                        <RadioGroupItem value={`tarde-${student.id}`} id={`tarde-${student.id}`} />
+                                                     </RadioGroup>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                                 <div className="flex justify-end mt-6">
+                                    <Button>Guardar Asistencia</Button>
+                                </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+                </div>
+             </div>
+        </div>
+    );
+};
 
 export default function AttendancePage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl font-bold">Registro de Asistencia</CardTitle>
-        <CardDescription>Esta sección está en construcción.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p>Aquí los profesores podrán registrar la asistencia y los padres podrán consultarla.</p>
-      </CardContent>
-    </Card>
-  );
+  const { role } = useRole();
+
+  if (role === "teacher") {
+    return <TeacherView />;
+  }
+  return <ParentStudentView />;
 }
+
+    
