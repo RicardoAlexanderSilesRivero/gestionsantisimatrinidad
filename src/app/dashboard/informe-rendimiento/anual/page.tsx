@@ -138,6 +138,8 @@ export default function AnnualReportPage() {
         const primaryColor = "#3CB371";
         const margin = 14;
         const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const usableHeight = pageHeight - (margin * 2);
         let currentY = 0;
 
 
@@ -175,11 +177,19 @@ export default function AnnualReportPage() {
             doc.setFontSize(11);
             const reportTextForPdf = annualData.reportText.replace(/\*\*/g, "");
             const paragraphs = reportTextForPdf.split('\n\n');
+            const lineHeight = 5; // approx height for a line in mm
             
             paragraphs.forEach(paragraph => {
                 const lines = doc.splitTextToSize(paragraph, pageWidth - margin * 2);
+                const paragraphHeight = lines.length * lineHeight;
+
+                if (currentY + paragraphHeight > usableHeight) {
+                    doc.addPage();
+                    currentY = margin;
+                }
+                
                 doc.text(lines, margin, currentY);
-                currentY += (lines.length * 5) + 5; // Adjust spacing between paragraphs
+                currentY += paragraphHeight + lineHeight; // Add extra space between paragraphs
             });
             
             // Generate Table Data
@@ -310,5 +320,3 @@ export default function AnnualReportPage() {
         </div>
     );
 }
-
-    
