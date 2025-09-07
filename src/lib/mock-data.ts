@@ -5,64 +5,37 @@ export const subjects = [
     "Filosofía", "Inglés", "Artes Plásticas y Visuales", "Música", "Educación Física",
 ];
 
-const generateSubjectGrades = (subject: string) => {
-    // Consistent randomization based on subject to avoid wild swings
-    const base = subject.length * 5;
-    const randomFactor = ((base % 100) / 100);
-
-    let grade;
-    if (["Física", "Química"].includes(subject)) {
-        grade = Math.floor(randomFactor * 25) + 50; // 50-75
-    } else if (["Música", "Educación Física", "Artes Plásticas y Visuales"].includes(subject)) {
-        grade = Math.floor(randomFactor * 15) + 85; // 85-100
-    } else {
-        grade = Math.floor(randomFactor * 40) + 60; // 60-100
-    }
-    
-    // Breakdown logic
-    const finalGrade = Math.min(100, Math.max(30, grade));
-    const examsGrade = Math.min(100, finalGrade + Math.floor(Math.random() * 5));
-    const tasksGrade = Math.min(100, finalGrade - Math.floor(Math.random() * 5));
-    const attendancePercentage = Math.floor(Math.random() * 11) + 90; // 90-100%
+const generateDimensionGrades = () => {
+    const ser = Math.floor(Math.random() * 3) + 8; // 8-10
+    const saber = Math.floor(Math.random() * 11) + 25; // 25-35
+    const hacer = Math.floor(Math.random() * 11) + 25; // 25-35
+    const decidir = Math.floor(Math.random() * 3) + 8; // 8-10
+    const autoevaluacion = Math.floor(Math.random() * 3) + 8; // 8-10
 
     return {
-        final: finalGrade,
-        breakdown: {
-            exams: { grade: examsGrade, comment: "Desempeño consistente en evaluaciones." },
-            tasks: { grade: tasksGrade, comment: "Entrega puntual de trabajos prácticos." },
-            attendance: { percentage: attendancePercentage, comment: "Participación activa en clase." },
-        }
+        ser: { grade: ser, max: 10, comment: "Demuestra responsabilidad y respeto." },
+        saber: { grade: saber, max: 35, comment: "Comprende los conceptos teóricos clave." },
+        hacer: { grade: hacer, max: 35, comment: "Aplica conocimientos en actividades prácticas." },
+        decidir: { grade: decidir, max: 10, comment: "Toma decisiones de forma crítica y reflexiva." },
+        autoevaluacion: { grade: autoevaluacion, max: 10, comment: "Reflexiona sobre su propio aprendizaje." },
     };
 };
-
-const generateTrimesterData = () => {
-    return subjects.reduce((acc, subject) => {
-        acc[subject] = generateSubjectGrades(subject);
-        return acc;
-    }, {} as Record<string, any>);
-}
 
 
 const generateGradesData = () => {
     const data: Record<string, Record<string, any>> = {};
     for (let i = 1; i <= 3; i++) {
         data[i.toString()] = subjects.reduce((acc, subject) => {
-            const baseGrade = generateSubjectGrades(subject).final;
-            // Introduce slight variation per trimester
-            const variation = Math.floor(Math.random() * 11) - 5; // -5 to +5
-            const finalGrade = Math.max(0, Math.min(100, baseGrade + variation * (i - 1) ));
-            
-             const examsGrade = Math.min(100, finalGrade + Math.floor(Math.random() * 5));
-             const tasksGrade = Math.min(100, finalGrade - Math.floor(Math.random() * 5));
-             const attendancePercentage = Math.floor(Math.random() * 11) + 90;
+            const breakdown = generateDimensionGrades();
+            const finalGrade = breakdown.ser.grade + breakdown.saber.grade + breakdown.hacer.grade + breakdown.decidir.grade + breakdown.autoevaluacion.grade;
+
+            // Introduce slight variation per trimester for realism
+            const variation = Math.floor(Math.random() * 5) - 2; // -2 to +2
+            const adjustedFinal = Math.max(0, Math.min(100, finalGrade + variation * (i-1) ));
 
             acc[subject] = {
-                final: finalGrade,
-                 breakdown: {
-                    exams: { grade: examsGrade, comment: "Desempeño consistente en evaluaciones." },
-                    tasks: { grade: tasksGrade, comment: "Entrega puntual de trabajos prácticos." },
-                    attendance: { percentage: attendancePercentage, comment: "Participación activa en clase." },
-                }
+                final: adjustedFinal,
+                 breakdown
             };
             return acc;
         }, {} as Record<string, any>);

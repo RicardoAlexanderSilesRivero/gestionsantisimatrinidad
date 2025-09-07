@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download, ChevronRight, Loader2, Percent, BookOpen, Edit } from "lucide-react";
+import { Download, ChevronRight, Loader2, User, Brain, Hands, Compass, Star } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -45,8 +45,8 @@ import { subjects, GRADES_DATA } from "@/lib/mock-data";
 
 const getGradeColor = (grade: number) => {
   if (grade >= 90) return "text-green-500";
-  if (grade >= 80) return "text-blue-500";
-  if (grade >= 70) return "text-yellow-500";
+  if (grade >= 70) return "text-blue-500";
+  if (grade >= 51) return "text-yellow-500";
   return "text-red-500";
 };
 
@@ -64,6 +64,15 @@ const calculateAverage = (subject: string, data: GradesData['student'], lastTrim
     const sum = grades.reduce((acc, grade) => acc + grade, 0);
     return Math.round(sum / grades.length);
 }
+
+const dimensionConfig = {
+    ser: { title: "Ser", icon: User },
+    saber: { title: "Saber", icon: Brain },
+    hacer: { title: "Hacer", icon: Hands },
+    decidir: { title: "Decidir", icon: Compass },
+    autoevaluacion: { title: "Autoevaluación", icon: Star },
+};
+
 
 export default function GradesView() {
   const { role } = useRole();
@@ -186,7 +195,7 @@ export default function GradesView() {
                 if (data.section === 'body' && data.column.index === 4) {
                      const grade = parseInt(data.cell.text[0], 10);
                      if (!isNaN(grade)) {
-                         if (grade < 70) data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                         if (grade < 51) data.cell.styles.textColor = '#E53E3E'; // Red for failing
                      }
                 }
             }
@@ -312,7 +321,7 @@ export default function GradesView() {
                                     <LineChart data={historicGrades} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                                         <CartesianGrid strokeDasharray="3 3" />
                                         <XAxis dataKey="trimester" tick={{fontSize: 10}}/>
-                                        <YAxis domain={[0, 100]}/>
+                                        <YAxis domain={[40, 100]}/>
                                         <Tooltip contentStyle={{backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))'}}/>
                                         <Legend wrapperStyle={{fontSize: '12px'}}/>
                                         <Line type="monotone" dataKey="grade" name="Nota Final" stroke="hsl(var(--primary))" strokeWidth={2} activeDot={{ r: 8 }}/>
@@ -325,13 +334,11 @@ export default function GradesView() {
                 <div>
                      <h4 className="font-semibold mb-3 text-sm">Desglose de Evaluaciones ({selectedTrimester}er Trim.)</h4>
                      <div className="space-y-4">
-                        {(Object.keys(currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown) as Array<keyof typeof currentData[typeof selectedTrimester][string]['breakdown']>).map((key) => {
+                        {(Object.keys(currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown) as Array<keyof typeof dimensionConfig>).map((key) => {
                             const item = currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown[key];
-                            const isAttendance = key === 'attendance';
-                            const value = isAttendance ? item.percentage : item.grade;
-                            const Icon = isAttendance ? Percent : key === 'exams' ? Edit : BookOpen;
-                            const title = isAttendance ? "Asistencia" : key === 'exams' ? "Exámenes" : "Tareas";
-
+                            const config = dimensionConfig[key];
+                            const Icon = config.icon;
+                            
                             return (
                                 <div key={key} className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
                                     <div className="flex-shrink-0 bg-primary/10 text-primary p-2 rounded-full">
@@ -339,9 +346,9 @@ export default function GradesView() {
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex justify-between items-center">
-                                            <p className="font-semibold">{title}</p>
-                                            <Badge variant={value >= 70 ? "default" : "destructive"} className="font-bold text-base">
-                                                {value}{isAttendance ? '%' : ''}
+                                            <p className="font-semibold">{config.title}</p>
+                                            <Badge variant={item.grade >= (item.max * 0.7) ? "default" : "destructive"} className="font-bold text-base">
+                                                {item.grade} / {item.max}
                                             </Badge>
                                         </div>
                                         <p className="text-sm text-muted-foreground italic mt-1">"{item.comment}"</p>
