@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
 const mockClassesData: Record<string, any> = {
   'fisica-6b': {
@@ -234,5 +235,3 @@ export default function ClassManagementPage() {
     </div>
   );
 }
-
-    
