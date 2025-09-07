@@ -79,7 +79,7 @@ export default function AnnualReportPage() {
             setError(null);
             try {
                 const result = await generateAnnualSummary({
-                    studentName: "Alex Gómez",
+                    studentName: "Ricardo Siles",
                     grades: JSON.stringify(MOCK_GRADES_DATA, null, 2),
                 });
                 if (result.success) {
@@ -118,7 +118,7 @@ export default function AnnualReportPage() {
             doc.setTextColor("#000000");
             const headerY = 50;
             doc.text("Estudiante:", 14, headerY);
-            doc.text("Alex Gómez", 40, headerY);
+            doc.text("Ricardo Siles", 40, headerY);
              doc.text("Curso:", 120, headerY);
             doc.text("6to 'B' de Secundaria", 140, headerY);
             doc.text("Fecha:", 14, headerY + 7);
@@ -151,7 +151,7 @@ export default function AnnualReportPage() {
             }
 
 
-            doc.save(`informe-anual-alex-gomez.pdf`);
+            doc.save(`informe-anual-ricardo-siles.pdf`);
         }
     };
 

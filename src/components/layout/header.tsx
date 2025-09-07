@@ -26,7 +26,7 @@ export default function AppHeader() {
   const { role, setRole } = useRole();
 
   const userNames: { [key in Role]: {name: string, email: string} } = {
-    student: { name: "Alex Gómez", email: "alex.gomez@email.com" },
+    student: { name: "Ricardo Siles", email: "ricardo.siles@email.com" },
     parent: { name: "Maria Rodriguez", email: "maria.r@email.com" },
     teacher: { name: "Prof. Carlos Diaz", email: "c.diaz@santísima-trinidad.edu" },
   };
@@ -64,7 +64,6 @@ export default function AppHeader() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full hover:bg-white/20">
               <Avatar className="h-9 w-9 border-2 border-primary-foreground/50">
-                <AvatarImage src={`https://i.pravatar.cc/150?u=${currentUser.email}`} alt={currentUser.name} />
                 <AvatarFallback>{currentUser.name.charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
             </Button>

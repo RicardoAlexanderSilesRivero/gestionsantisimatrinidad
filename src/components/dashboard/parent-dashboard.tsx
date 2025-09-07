@@ -22,10 +22,10 @@ export default function ParentDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold font-headline">Panel de Padre/Madre</h1>
-        <p className="text-muted-foreground">Bienvenida, Maria. Resumen del progreso de Alex Gómez.</p>
+        <p className="text-muted-foreground">Bienvenida, Maria. Resumen del progreso de Ricardo Siles.</p>
        </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <InfoCard title="Promedio de Alex" value="88" icon={ClipboardCheck} details="Rendimiento del período actual" />
+        <InfoCard title="Promedio de Ricardo" value="88" icon={ClipboardCheck} details="Rendimiento del período actual" />
         <InfoCard title="Próximo Evento" value="Examen" icon={CalendarClock} details="Matemáticas, en 2 días" />
         <InfoCard title="Asistencia" value="98%" icon={UserCheck} details="2 ausencias justificadas" />
         <InfoCard title="Comunicados Nuevos" value="2" icon={Bell} details="En 2 canales" />
@@ -34,7 +34,7 @@ export default function ParentDashboard() {
         <Card>
             <CardHeader>
                 <CardTitle>Comunicados Importantes</CardTitle>
-                <CardDescription>Manténgase informada sobre el colegio y las clases de Alex.</CardDescription>
+                <CardDescription>Manténgase informada sobre el colegio y las clases de Ricardo.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 {newAnnouncements.map((item) => (
@@ -59,7 +59,7 @@ export default function ParentDashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Calendario Académico</CardTitle>
-            <CardDescription>Próximos eventos relevantes para usted y Alex.</CardDescription>
+            <CardDescription>Próximos eventos relevantes para usted y Ricardo.</CardDescription>
           </CardHeader>
           <CardContent>
              <Table>

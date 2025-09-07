@@ -207,7 +207,6 @@ export default function ClassManagementPage() {
                     <TableRow key={student.id}>
                       <TableCell>
                         <Avatar>
-                          <AvatarImage src={`https://i.pravatar.cc/150?u=${student.id}`} />
                           <AvatarFallback>{student.avatar}</AvatarFallback>
                         </Avatar>
                       </TableCell>
@@ -619,4 +618,3 @@ export default function ClassManagementPage() {
   );
 }
 
-    

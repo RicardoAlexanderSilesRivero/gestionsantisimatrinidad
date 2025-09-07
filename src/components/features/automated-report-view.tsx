@@ -98,7 +98,7 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
     const reportData = useMemo(() => {
         if (!allGrades) return null;
 
-        const studentName = "Alex Gómez";
+        const studentName = "Ricardo Siles";
         const trimesterGrades = allGrades[trimester];
         if (!trimesterGrades) return null;
         
@@ -155,7 +155,7 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
             doc.setTextColor("#000000");
             const headerY = 50;
             doc.text("Estudiante:", 14, headerY);
-            doc.text("Alex Gómez", 40, headerY);
+            doc.text("Ricardo Siles", 40, headerY);
             doc.text("Curso:", 120, headerY);
             doc.text("6to 'B' de Secundaria", 140, headerY);
             doc.text("Fecha:", 14, headerY + 7);
@@ -227,7 +227,7 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
                 }
             });
 
-            doc.save(`informe-rendimiento-alex-gomez-trimestre-${trimester}.pdf`);
+            doc.save(`informe-rendimiento-ricardo-siles-trimestre-${trimester}.pdf`);
         }
     }
 
