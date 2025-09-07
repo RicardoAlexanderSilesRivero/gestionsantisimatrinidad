@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -239,13 +238,13 @@ const TeacherView = () => {
                                             return (
                                                 <Collapsible asChild key={student.id} open={showJustification}>
                                                     <>
-                                                        <TableRow>
-                                                            <TableCell className="font-medium">{student.name}</TableCell>
-                                                            <RadioGroup 
-                                                                value={studentAttendance?.status} 
-                                                                onValueChange={(value) => handleAttendanceChange(student.id, value as AttendanceStatus)}
-                                                                className="contents"
-                                                            >
+                                                        <RadioGroup
+                                                          asChild
+                                                          value={studentAttendance?.status}
+                                                          onValueChange={(value) => handleAttendanceChange(student.id, value as AttendanceStatus)}
+                                                        >
+                                                            <TableRow>
+                                                                <TableCell className="font-medium">{student.name}</TableCell>
                                                                 <TableCell className="text-center">
                                                                     <RadioGroupItem value="presente" id={`presente-${student.id}`} />
                                                                 </TableCell>
@@ -255,8 +254,8 @@ const TeacherView = () => {
                                                                 <TableCell className="text-center">
                                                                     <RadioGroupItem value="tarde" id={`tarde-${student.id}`} />
                                                                 </TableCell>
-                                                            </RadioGroup>
-                                                        </TableRow>
+                                                            </TableRow>
+                                                        </RadioGroup>
                                                         <CollapsibleContent asChild>
                                                             <tr className="bg-muted/50">
                                                                 <td colSpan={4} className="p-0">
@@ -313,5 +312,7 @@ export default function AttendancePage() {
   }
   return <ParentStudentView />;
 }
+
+    
 
     
