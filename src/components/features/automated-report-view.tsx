@@ -63,19 +63,14 @@ const getSubjectPerformanceMessage = (subject: string, grade: number): string | 
 
 // Component to render the report with bold tags
 const FormattedReport = ({ text }: { text: string }) => {
+    if (!text) return null;
     return (
         <div className="space-y-4">
             {text.split('\n\n').map((paragraph, pIndex) => (
-                <p key={pIndex}>
+                <p key={pIndex} className="text-sm leading-relaxed">
                     {paragraph.split(/(\*\*.*?\*\*)/).map((part, i) => {
                         if (part.startsWith('**') && part.endsWith('**')) {
-                            const grade = parseInt(part.replace(/\*\*/g, ''), 10);
-                            let colorClass = "";
-                            if (!isNaN(grade)) {
-                                if (grade >= 75) colorClass = "text-green-500";
-                                else if (grade < 51) colorClass = "text-red-500";
-                            }
-                            return <strong key={i} className={cn("font-bold", colorClass)}>{part.replace(/\*\*/g, '')}</strong>;
+                            return <strong key={i} className="font-semibold text-primary">{part.replace(/\*\*/g, '')}</strong>;
                         }
                         return <span key={i}>{part}</span>;
                     })}
@@ -176,8 +171,10 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
             doc.setFontSize(11);
             const reportText = fullReport.replace(/\*\*/g, ""); // Remove markdown for PDF
             const splitText = doc.splitTextToSize(reportText, 180);
-            const textFinalY = headerY + 25 + (splitText.length * 5);
             doc.text(splitText, 14, headerY + 25);
+            
+            // This is a bit of a hack to get the Y position after the text
+            const textFinalY = doc.getTextDimensions(splitText).h + headerY + 25;
 
             // Table
             const selectedTrimesterInt = parseInt(trimester);
@@ -277,12 +274,10 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
                                         Informe generado automáticamente al finalizar el período.
                                     </CardDescription>
                                 </div>
-                            <div className="flex items-center gap-2">
-                                    <Button onClick={handleDownloadPdf}>
-                                        <Download className="mr-2 h-4 w-4" />
-                                        Descargar PDF
-                                    </Button>
-                            </div>
+                                <Button onClick={handleDownloadPdf}>
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Descargar PDF
+                                </Button>
                             </div>
                         </CardHeader>
                         <CardContent>
