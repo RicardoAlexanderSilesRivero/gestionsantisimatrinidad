@@ -63,12 +63,26 @@ const communicationChannels = [
         unread: 1 
     },
     { 
-        id: "artes-plasticas",
-        title: "Artes Plásticas", 
+        id: "artes-plasticas-y-visuales",
+        title: "Artes Plásticas y Visuales", 
         description: "Anuncios y recordatorios de la materia.", 
         icon: BookOpen, 
         unread: 0 
     },
+    {
+        id: "musica",
+        title: "Música",
+        description: "Anuncios y recordatorios de la materia.",
+        icon: BookOpen,
+        unread: 0
+    },
+    {
+        id: "educacion-fisica",
+        title: "Educación Física",
+        description: "Anuncios y recordatorios de la materia.",
+        icon: BookOpen,
+        unread: 0
+    }
 ];
 
 export default function ComunicadosPage() {
