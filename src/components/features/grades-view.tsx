@@ -121,6 +121,20 @@ export default function GradesView() {
       ? Math.round(subjectAverages.reduce((sum, avg) => sum + avg, 0) / subjectAverages.length) 
       : null;
 
+  const calculateTrimesterAverage = (trimester: keyof typeof currentData) => {
+    if (!currentData[trimester]) return null;
+    const grades = subjects
+        .map(subject => currentData[trimester]?.[subject]?.final)
+        .filter((grade): grade is number => typeof grade === 'number');
+    if (grades.length === 0) return null;
+    return Math.round(grades.reduce((sum, grade) => sum + grade, 0) / grades.length);
+  };
+  
+  const trimester1Average = lastActiveTrimester >= 1 ? calculateTrimesterAverage("1") : null;
+  const trimester2Average = lastActiveTrimester >= 2 ? calculateTrimesterAverage("2") : null;
+  const trimester3Average = lastActiveTrimester >= 3 ? calculateTrimesterAverage("3") : null;
+
+
   const handleDownloadPdf = () => {
     const doc = new jsPDF();
     const primaryColor = "#3CB371"; 
@@ -291,7 +305,10 @@ export default function GradesView() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell colSpan={4} className="font-bold text-base">Promedio Total</TableCell>
+                    <TableCell className="font-bold text-base">Promedio Total</TableCell>
+                    <TableCell className={`text-center hidden sm:table-cell font-bold text-base ${getGradeColor(trimester1Average ?? 0)}`}>{trimester1Average ?? '-'}</TableCell>
+                    <TableCell className={`text-center hidden sm:table-cell font-bold text-base ${getGradeColor(trimester2Average ?? 0)}`}>{trimester2Average ?? '-'}</TableCell>
+                    <TableCell className={`text-center hidden sm:table-cell font-bold text-base ${getGradeColor(trimester3Average ?? 0)}`}>{trimester3Average ?? '-'}</TableCell>
                     <TableCell className={`text-right font-extrabold text-xl ${getGradeColor(totalAverage ?? 0)}`}>
                       {totalAverage ?? "N/A"}
                     </TableCell>
@@ -371,3 +388,6 @@ export default function GradesView() {
     </div>
   );
 }
+
+
+    
