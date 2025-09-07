@@ -27,14 +27,12 @@ import {
 const studentNav = [
   { name: "Panel", href: "/dashboard", icon: Home },
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
-  { name: "Aulas Virtuales", href: "/dashboard/aulas-virtuales", icon: BookOpenCheck },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
   { name: "Mensajes", href: "/dashboard/mensajes", icon: MessageCircle },
 ];
 
 const teacherNav = [
   { name: "Panel", href: "/dashboard", icon: Home },
-  { name: "Mis Clases", href: "/dashboard/aulas-virtuales", icon: BookOpenCheck },
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Asistencia", href: "/dashboard/asistencia", icon: Users },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
