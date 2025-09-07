@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download, ChevronRight, Loader2, Percent, BookOpen, Edit, GraduationCap } from "lucide-react";
+import { Download, ChevronRight, Loader2, Percent, BookOpen, Edit } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -113,10 +113,12 @@ export default function GradesView() {
 
   useEffect(() => {
     // We are generating the data on the client side to avoid hydration errors
-    setTimeout(() => {
+    const timeoutId = setTimeout(() => {
         setGradesData(generateGradesData());
         setSelectedSubject(subjects[0]);
-    }, 500)
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
   }, []);
 
   if (!gradesData) {
@@ -155,87 +157,94 @@ export default function GradesView() {
     const doc = new jsPDF();
     const primaryColor = "#3CB371"; 
 
-    // Header
-    doc.setFontSize(22);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(primaryColor);
-    doc.text("LIBRETA DE CALIFICACIONES", doc.internal.pageSize.getWidth() / 2, 20, { align: "center" });
+    // Logo
+    const img = new Image();
+    img.src = '/logo.jpg';
+    img.onload = () => {
+        doc.addImage(img, 'JPEG', 14, 15, 20, 20);
 
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor("#000000");
+        // Header
+        doc.setFontSize(22);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(primaryColor);
+        doc.text("LIBRETA DE CALIFICACIONES", doc.internal.pageSize.getWidth() / 2, 30, { align: "center" });
 
-    const headerY = 35;
-    doc.text("Estudiante:", 14, headerY);
-    doc.text("Ricardo Alexander Siles Rivero", 40, headerY);
-    doc.text("Institución:", 14, headerY + 7);
-    doc.text("Santísima Trinidad", 40, headerY + 7);
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor("#000000");
 
-    doc.text("Curso:", 120, headerY);
-    doc.text("6to 'B' de Secundaria", 140, headerY);
-    doc.text("Gestión:", 120, headerY + 7);
-    doc.text("2025", 140, headerY + 7);
+        const headerY = 50;
+        doc.text("Estudiante:", 14, headerY);
+        doc.text("Ricardo Alexander Siles Rivero", 40, headerY);
+        doc.text("Institución:", 14, headerY + 7);
+        doc.text("Santísima Trinidad", 40, headerY + 7);
 
-    doc.setLineWidth(0.5);
-    doc.setDrawColor(primaryColor);
-    doc.line(14, headerY + 12, doc.internal.pageSize.getWidth() - 14, headerY + 12);
-    
-    // Table
-    const tableData = subjects.map(subject => {
-        const avg = calculateAverage(subject, currentData, lastActiveTrimester);
-        return [
-            subject,
-            lastActiveTrimester >= 1 ? currentData["1"]?.[subject]?.final?.toString() ?? '' : '',
-            lastActiveTrimester >= 2 ? currentData["2"]?.[subject]?.final?.toString() ?? '' : '',
-            lastActiveTrimester >= 3 ? currentData["3"]?.[subject]?.final?.toString() ?? '' : '',
-            avg?.toString() ?? 'N/A'
-        ];
-    });
+        doc.text("Curso:", 120, headerY);
+        doc.text("6to 'B' de Secundaria", 140, headerY);
+        doc.text("Gestión:", 120, headerY + 7);
+        doc.text("2025", 140, headerY + 7);
 
-    tableData.push([
-        { content: 'Promedio Total', styles: { fontStyle: 'bold' } },
-        '',
-        '',
-        '',
-        { content: totalAverage?.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
-    ]);
+        doc.setLineWidth(0.5);
+        doc.setDrawColor(primaryColor);
+        doc.line(14, headerY + 12, doc.internal.pageSize.getWidth() - 14, headerY + 12);
+        
+        // Table
+        const tableData = subjects.map(subject => {
+            const avg = calculateAverage(subject, currentData, lastActiveTrimester);
+            return [
+                subject,
+                lastActiveTrimester >= 1 ? currentData["1"]?.[subject]?.final?.toString() ?? '' : '',
+                lastActiveTrimester >= 2 ? currentData["2"]?.[subject]?.final?.toString() ?? '' : '',
+                lastActiveTrimester >= 3 ? currentData["3"]?.[subject]?.final?.toString() ?? '' : '',
+                avg?.toString() ?? 'N/A'
+            ];
+        });
+
+        tableData.push([
+            { content: 'Promedio Total', styles: { fontStyle: 'bold' } },
+            '',
+            '',
+            '',
+            { content: totalAverage?.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
+        ]);
 
 
-    autoTable(doc, {
-        startY: headerY + 20,
-        head: [['Asignatura', '1er Trim.', '2do Trim.', '3er Trim.', 'Promedio']],
-        body: tableData,
-        theme: 'grid',
-        headStyles: {
-            fillColor: primaryColor,
-            textColor: "#ffffff",
-            fontStyle: 'bold'
-        },
-        styles: {
-            cellPadding: 3,
-            fontSize: 10
-        },
-        didParseCell: function (data) {
-            if (data.section === 'body' && data.column.index === 4) {
-                 const grade = parseInt(data.cell.text[0], 10);
-                 if (!isNaN(grade)) {
-                     if (grade < 70) data.cell.styles.textColor = '#E53E3E'; // Red for failing
-                 }
+        autoTable(doc, {
+            startY: headerY + 20,
+            head: [['Asignatura', '1er Trim.', '2do Trim.', '3er Trim.', 'Promedio']],
+            body: tableData,
+            theme: 'grid',
+            headStyles: {
+                fillColor: primaryColor,
+                textColor: "#ffffff",
+                fontStyle: 'bold'
+            },
+            styles: {
+                cellPadding: 3,
+                fontSize: 10
+            },
+            didParseCell: function (data) {
+                if (data.section === 'body' && data.column.index === 4) {
+                     const grade = parseInt(data.cell.text[0], 10);
+                     if (!isNaN(grade)) {
+                         if (grade < 70) data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                     }
+                }
             }
+        });
+
+        // Footer
+        const pageCount = (doc as any).internal.pages.length;
+        for(let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor("#808080");
+            const footerText = `Santísima Trinidad - Plataforma de Gestión Académica`;
+            doc.text(footerText, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
         }
-    });
 
-    // Footer
-    const pageCount = doc.internal.pages.length;
-    for(let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.setFontSize(8);
-        doc.setTextColor("#808080");
-        const footerText = `Santísima Trinidad - Plataforma de Gestión Académica`;
-        doc.text(footerText, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
+        doc.save(`libreta-calificaciones-ricardo-siles-${new Date().getFullYear()}.pdf`);
     }
-
-    doc.save(`libreta-calificaciones-ricardo-siles-${new Date().getFullYear()}.pdf`);
   }
 
 

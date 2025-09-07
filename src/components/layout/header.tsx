@@ -28,7 +28,7 @@ export default function AppHeader() {
   const userNames: { [key in Role]: {name: string, email: string} } = {
     student: { name: "Alex Gómez", email: "alex.gomez@email.com" },
     parent: { name: "Maria Rodriguez", email: "maria.r@email.com" },
-    teacher: { name: "Prof. Carlos Diaz", email: "c.diaz@nexus.edu" },
+    teacher: { name: "Prof. Carlos Diaz", email: "c.diaz@santísima-trinidad.edu" },
   };
 
   const currentUser = userNames[role];

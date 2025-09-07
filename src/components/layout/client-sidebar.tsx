@@ -7,12 +7,12 @@ import {
   BookOpenCheck,
   Calendar,
   ClipboardCheck,
-  GraduationCap,
   Home,
   LogOut,
   MessageCircle,
   Users,
 } from "lucide-react";
+import Image from "next/image";
 import { useRole } from "@/context/role-provider";
 import {
   Sidebar,
@@ -66,7 +66,7 @@ export default function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b">
         <Link href="/dashboard" className="flex items-center gap-2 p-2" >
-            <GraduationCap className="w-8 h-8 text-primary" />
+            <Image src="/logo.jpg" alt="Santísima Trinidad Logo" width={32} height={32} />
             <span className="text-xl font-semibold font-headline">Santísima Trinidad</span>
         </Link>
       </SidebarHeader>
