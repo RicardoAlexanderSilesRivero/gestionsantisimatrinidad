@@ -47,12 +47,16 @@ import { useRole } from "@/context/role-provider";
 import { Badge } from "../ui/badge";
 
 const subjects = [
-    "Lenguaje",
-    "Literatura",
-    "Filosofía y Psicología",
+    "Matemáticas",
+    "Física",
+    "Química",
+    "Biología",
     "Ciencias Sociales",
-    "Matemáticas y Física",
-    "Química y Biología",
+    "Filosofía",
+    "Inglés",
+    "Artes Plásticas y Visuales",
+    "Música",
+    "Educación Física",
 ];
 
 const generateSubjectGrades = () => ({
@@ -106,6 +110,7 @@ export default function GradesView() {
   const [gradesData, setGradesData] = useState<GradesData | null>(null);
 
   useEffect(() => {
+      // Data generation is now client-side only
       setGradesData(generateGradesData());
       setSelectedSubject(subjects[0]);
   }, []);
