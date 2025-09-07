@@ -9,7 +9,9 @@ import { useRole } from "@/context/role-provider";
 import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
-import { DayContent, DayContentProps } from "react-day-picker";
+import { DayContentProps, DayPicker } from "react-day-picker";
+import { DayContent } from "react-day-picker";
+
 
 // Datos de ejemplo mejorados para simular una base de datos de eventos.
 const MOCK_EVENTS = [
@@ -47,9 +49,8 @@ export default function CalendarPage() {
 
   const eventsForSelectedDay = useMemo(() => {
     if (!date) return [];
-    const selectedDayStart = startOfDay(date);
     return filteredEvents
-      .filter(event => isSameDay(event.date, selectedDayStart))
+      .filter(event => isSameDay(event.date, date))
       .sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [date, filteredEvents]);
   
