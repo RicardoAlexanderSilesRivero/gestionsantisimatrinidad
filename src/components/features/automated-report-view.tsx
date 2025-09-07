@@ -5,10 +5,10 @@ import { useState, useEffect, useMemo } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, FileText, Download, Award, TrendingUp, TrendingDown } from "lucide-react";
+import { Loader2, FileText, Download, Award, TrendingUp, TrendingDown, ArrowLeft } from "lucide-react";
 import { Button } from "../ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 // --- Mock Data Generation ---
 const subjects = [
@@ -85,10 +85,12 @@ const FormattedReport = ({ text }: { text: string }) => {
     );
 };
 
+interface TrimesterReportViewProps {
+    trimester: "1" | "2" | "3";
+}
 
-export default function AutomatedReportView() {
+export default function TrimesterReportView({ trimester }: TrimesterReportViewProps) {
     const [isLoading, setIsLoading] = useState(true);
-    const [selectedTrimester, setSelectedTrimester] = useState("3");
     const [allGrades, setAllGrades] = useState<Record<string, Record<string, number>> | null>(null);
 
     useEffect(() => {
@@ -102,7 +104,7 @@ export default function AutomatedReportView() {
         if (!allGrades) return null;
 
         const studentName = "Alex Gómez";
-        const trimesterGrades = allGrades[selectedTrimester];
+        const trimesterGrades = allGrades[trimester];
         if (!trimesterGrades) return null;
         
         const gradesArray = Object.values(trimesterGrades);
@@ -131,7 +133,7 @@ export default function AutomatedReportView() {
             fullReport,
         };
 
-    }, [allGrades, selectedTrimester]);
+    }, [allGrades, trimester]);
 
     const handleDownloadPdf = () => {
         if (!reportData || !allGrades) return;
@@ -164,7 +166,7 @@ export default function AutomatedReportView() {
             doc.text("Fecha:", 14, headerY + 7);
             doc.text(new Date().toLocaleDateString('es-ES'), 40, headerY + 7);
             doc.text("Trimestre:", 120, headerY + 7);
-            doc.text(`${selectedTrimester}er Trimestre`, 140, headerY + 7);
+            doc.text(`${trimester}er Trimestre`, 140, headerY + 7);
 
             doc.setLineWidth(0.5);
             doc.setDrawColor(primaryColor);
@@ -174,45 +176,45 @@ export default function AutomatedReportView() {
             doc.setFontSize(11);
             const reportText = fullReport.replace(/\*\*/g, ""); // Remove markdown for PDF
             const splitText = doc.splitTextToSize(reportText, 180);
+            const textFinalY = headerY + 25 + (splitText.length * 5);
             doc.text(splitText, 14, headerY + 25);
 
-            // Get Y position after the text
-            const finalY = (doc as any).lastAutoTable.finalY || headerY + 25 + (splitText.length * 5);
-            
+            // Table
+            const selectedTrimesterInt = parseInt(trimester);
             const calculateAverage = (subject: string, data: Record<string, Record<string, number>>, lastTrimester: number) => {
                 const grades = [];
                 for (let i = 1; i <= lastTrimester; i++) {
-                    const trimester = i.toString();
-                    if(data[trimester]?.[subject]) {
-                        grades.push(data[trimester][subject]);
+                    const t = i.toString();
+                    if(data[t]?.[subject]) {
+                        grades.push(data[t][subject]);
                     }
                 }
                 if (grades.length === 0) return null;
                 return Math.round(grades.reduce((sum, grade) => sum + grade, 0) / grades.length);
             }
 
-            const subjectAverages = subjects.map(s => calculateAverage(s, allGrades, 3)).filter(avg => avg !== null) as number[];
+            const subjectAverages = subjects.map(s => calculateAverage(s, allGrades, selectedTrimesterInt)).filter(avg => avg !== null) as number[];
             const totalAverage = subjectAverages.length > 0 ? Math.round(subjectAverages.reduce((s, a) => s + a, 0) / subjectAverages.length) : null;
             
             const tableData = subjects.map(subject => {
-                const avg = calculateAverage(subject, allGrades, 3);
+                 const avg = calculateAverage(subject, allGrades, selectedTrimesterInt);
                 return [
                     subject,
                     allGrades["1"]?.[subject]?.toString() ?? '',
-                    allGrades["2"]?.[subject]?.toString() ?? '',
-                    allGrades["3"]?.[subject]?.toString() ?? '',
+                    selectedTrimesterInt >= 2 ? (allGrades["2"]?.[subject]?.toString() ?? '') : '',
+                    selectedTrimesterInt >= 3 ? (allGrades["3"]?.[subject]?.toString() ?? '') : '',
                     avg?.toString() ?? 'N/A'
                 ];
             });
 
-            tableData.push([
+             tableData.push([
                 { content: 'Promedio Total', styles: { fontStyle: 'bold' } },
                 '', '', '',
                 { content: totalAverage?.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
             ]);
 
             autoTable(doc, {
-                startY: finalY + 10,
+                startY: textFinalY + 5,
                 head: [['Asignatura', '1er Trim.', '2do Trim.', '3er Trim.', 'Promedio']],
                 body: tableData,
                 theme: 'grid',
@@ -228,19 +230,20 @@ export default function AutomatedReportView() {
                 }
             });
 
-            doc.save(`informe-rendimiento-alex-gomez-trimestre-${selectedTrimester}.pdf`);
+            doc.save(`informe-rendimiento-alex-gomez-trimestre-${trimester}.pdf`);
         }
     }
 
-
     if (isLoading) {
         return (
-            <Card>
-                <CardContent className="flex items-center justify-center h-[20rem] text-muted-foreground">
-                    <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                    Cargando datos del trimestre...
-                </CardContent>
-            </Card>
+            <div className="flex items-center justify-center h-full">
+                 <Card className="w-full max-w-4xl">
+                    <CardContent className="flex items-center justify-center h-[40rem] text-muted-foreground">
+                        <Loader2 className="h-6 w-6 animate-spin mr-2" />
+                        Cargando datos del trimestre...
+                    </CardContent>
+                </Card>
+            </div>
         );
     }
     
@@ -248,7 +251,7 @@ export default function AutomatedReportView() {
          return (
             <Card>
                 <CardHeader>
-                     <CardTitle>Informe de Rendimiento</CardTitle>
+                     <CardTitle>Informe no disponible</CardTitle>
                      <CardDescription>No hay datos disponibles para el trimestre seleccionado.</CardDescription>
                 </CardHeader>
             </Card>
@@ -258,84 +261,80 @@ export default function AutomatedReportView() {
     const { average, bestSubject, worstSubject, fullReport } = reportData;
 
     return (
-        <div className="grid lg:grid-cols-3 gap-6 items-start">
-            <div className="lg:col-span-2">
-                <Card>
-                    <CardHeader>
-                        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-                             <div>
-                                <CardTitle>Informe de Rendimiento - {selectedTrimester}er Trimestre</CardTitle>
-                                <CardDescription>
-                                    Informe generado automáticamente al finalizar el período.
-                                </CardDescription>
+        <div className="space-y-6">
+             <Link href="/dashboard/informe-rendimiento" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+                Volver al Centro de Informes
+            </Link>
+            <div className="grid lg:grid-cols-3 gap-6 items-start">
+                <div className="lg:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                                <div>
+                                    <CardTitle>Informe de Rendimiento - {trimester}er Trimestre</CardTitle>
+                                    <CardDescription>
+                                        Informe generado automáticamente al finalizar el período.
+                                    </CardDescription>
+                                </div>
+                            <div className="flex items-center gap-2">
+                                    <Button onClick={handleDownloadPdf}>
+                                        <Download className="mr-2 h-4 w-4" />
+                                        Descargar PDF
+                                    </Button>
                             </div>
-                           <div className="flex items-center gap-2">
-                                <Select value={selectedTrimester} onValueChange={setSelectedTrimester}>
-                                  <SelectTrigger className="w-[180px]">
-                                    <SelectValue placeholder="Seleccionar Trimestre" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="1">1er Trimestre</SelectItem>
-                                    <SelectItem value="2">2do Trimestre</SelectItem>
-                                    <SelectItem value="3">3er Trimestre</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <Button onClick={handleDownloadPdf}>
-                                    <Download className="mr-2 h-4 w-4" />
-                                    Descargar PDF
-                                </Button>
-                           </div>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="border rounded-lg min-h-[20rem] p-6 bg-secondary/50">
-                             <div className="prose prose-sm max-w-none dark:prose-invert">
-                                 <div className="flex items-start gap-4">
-                                    <FileText className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
-                                    <FormattedReport text={fullReport} />
-                                 </div>
                             </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-            <div className="space-y-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Resumen del Trimestre</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                         <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                            <div className="flex items-center gap-3">
-                                <Award className="w-6 h-6 text-primary"/>
-                                <span className="font-semibold">Promedio General</span>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="border rounded-lg min-h-[20rem] p-6 bg-secondary/50">
+                                <div className="prose prose-sm max-w-none dark:prose-invert">
+                                    <div className="flex items-start gap-4">
+                                        <FileText className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
+                                        <FormattedReport text={fullReport} />
+                                    </div>
+                                </div>
                             </div>
-                            <span className="font-bold text-2xl text-primary">{average}</span>
-                         </div>
-                          <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                            <div className="flex items-center gap-3">
-                                <TrendingUp className="w-6 h-6 text-green-500"/>
-                                <span className="font-semibold">Materia Destacada</span>
-                            </div>
-                            <div className="text-right">
-                                <span className="font-semibold">{bestSubject[0]}</span>
-                                <span className="text-sm text-green-500 font-bold block">{bestSubject[1]}</span>
-                            </div>
-                         </div>
-                         {worstSubject[1] < 51 && (
-                             <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Resumen del Trimestre</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                                 <div className="flex items-center gap-3">
-                                    <TrendingDown className="w-6 h-6 text-red-500"/>
-                                    <span className="font-semibold">Área a Reforzar</span>
+                                    <Award className="w-6 h-6 text-primary"/>
+                                    <span className="font-semibold">Promedio General</span>
+                                </div>
+                                <span className="font-bold text-2xl text-primary">{average}</span>
+                            </div>
+                            <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                                <div className="flex items-center gap-3">
+                                    <TrendingUp className="w-6 h-6 text-green-500"/>
+                                    <span className="font-semibold">Materia Destacada</span>
                                 </div>
                                 <div className="text-right">
-                                    <span className="font-semibold">{worstSubject[0]}</span>
-                                    <span className="text-sm text-red-500 font-bold block">{worstSubject[1]}</span>
+                                    <span className="font-semibold">{bestSubject[0]}</span>
+                                    <span className="text-sm text-green-500 font-bold block">{bestSubject[1]}</span>
                                 </div>
-                             </div>
-                         )}
-                    </CardContent>
-                </Card>
+                            </div>
+                            {worstSubject[1] < 51 && (
+                                <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                                    <div className="flex items-center gap-3">
+                                        <TrendingDown className="w-6 h-6 text-red-500"/>
+                                        <span className="font-semibold">Área a Reforzar</span>
+                                    </div>
+                                    <div className="text-right">
+                                        <span className="font-semibold">{worstSubject[0]}</span>
+                                        <span className="text-sm text-red-500 font-bold block">{worstSubject[1]}</span>
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </div>
     );
