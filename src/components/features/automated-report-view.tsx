@@ -2,6 +2,8 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, FileText, Download, Award, TrendingUp, TrendingDown } from "lucide-react";
 import { Button } from "../ui/button";
@@ -16,14 +18,12 @@ const subjects = [
 
 const generateTrimesterGrades = () => {
     return subjects.reduce((acc, subject) => {
-        // More realistic grade distribution
         const randomFactor = Math.random();
         let grade;
-        if (randomFactor < 0.1) grade = Math.floor(Math.random() * 20) + 31; // 10% chance of 31-50
-        else if (randomFactor < 0.3) grade = Math.floor(Math.random() * 24) + 51; // 20% chance of 51-74
-        else grade = Math.floor(Math.random() * 26) + 75; // 70% chance of 75-100
+        if (randomFactor < 0.1) grade = Math.floor(Math.random() * 20) + 31;
+        else if (randomFactor < 0.3) grade = Math.floor(Math.random() * 24) + 51;
+        else grade = Math.floor(Math.random() * 26) + 75;
         
-        // Make some subjects consistently harder or easier
         if (["Física", "Química"].includes(subject)) grade = Math.max(31, grade - 10);
         if (["Música", "Educación Física"].includes(subject)) grade = Math.min(100, grade + 10);
         
@@ -58,7 +58,6 @@ const getSubjectPerformanceMessage = (subject: string, grade: number): string | 
     if (grade < 51) {
         return `Finalmente, debemos informarle que su calificación en la materia de **${subject}** es de **${grade}**. Este resultado representa un riesgo de reprobación. Es imprescindible que dedique tiempo y esfuerzo adicional a esta asignatura y que se comunique con su profesor para recibir apoyo.`;
     }
-    // No message for grades between 51 and 74 to keep the report concise
     return null; 
 };
 
@@ -93,7 +92,6 @@ export default function AutomatedReportView() {
     const [allGrades, setAllGrades] = useState<Record<string, Record<string, number>> | null>(null);
 
     useEffect(() => {
-        // Simulate fetching data
         setTimeout(() => {
             setAllGrades(generateAllGrades());
             setIsLoading(false);
@@ -119,7 +117,6 @@ export default function AutomatedReportView() {
         const bestSubjectMessage = getSubjectPerformanceMessage(bestSubject[0], bestSubject[1]);
         if (bestSubjectMessage) subjectMessages.push(bestSubjectMessage);
 
-        // Add worst subject message only if it's different from the best one and is a failing grade
         if (worstSubject[0] !== bestSubject[0] && worstSubject[1] < 51) {
              const worstSubjectMessage = getSubjectPerformanceMessage(worstSubject[0], worstSubject[1]);
              if (worstSubjectMessage) subjectMessages.push(worstSubjectMessage);
@@ -135,6 +132,106 @@ export default function AutomatedReportView() {
         };
 
     }, [allGrades, selectedTrimester]);
+
+    const handleDownloadPdf = () => {
+        if (!reportData || !allGrades) return;
+
+        const doc = new jsPDF();
+        const primaryColor = "#3CB371";
+        const { fullReport } = reportData;
+
+        // Logo
+        const img = new Image();
+        img.src = '/logo.png';
+        img.onload = () => {
+            doc.addImage(img, 'PNG', 14, 15, 20, 20);
+
+            // Header
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(primaryColor);
+            doc.text("INFORME DE RENDIMIENTO ACADÉMICO", doc.internal.pageSize.getWidth() / 2, 30, { align: "center" });
+
+            // Sub-header info
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor("#000000");
+            const headerY = 50;
+            doc.text("Estudiante:", 14, headerY);
+            doc.text("Alex Gómez", 40, headerY);
+            doc.text("Curso:", 120, headerY);
+            doc.text("6to 'B' de Secundaria", 140, headerY);
+            doc.text("Fecha:", 14, headerY + 7);
+            doc.text(new Date().toLocaleDateString('es-ES'), 40, headerY + 7);
+            doc.text("Trimestre:", 120, headerY + 7);
+            doc.text(`${selectedTrimester}er Trimestre`, 140, headerY + 7);
+
+            doc.setLineWidth(0.5);
+            doc.setDrawColor(primaryColor);
+            doc.line(14, headerY + 14, doc.internal.pageSize.getWidth() - 14, headerY + 14);
+            
+            // Report Body
+            doc.setFontSize(11);
+            const reportText = fullReport.replace(/\*\*/g, ""); // Remove markdown for PDF
+            const splitText = doc.splitTextToSize(reportText, 180);
+            doc.text(splitText, 14, headerY + 25);
+
+            // Grades Table
+            const lastTableY = doc.previousAutoTable.finalY || headerY + 25 + splitText.length * 5;
+            
+            const calculateAverage = (subject: string, data: Record<string, Record<string, number>>, lastTrimester: number) => {
+                const grades = [];
+                for (let i = 1; i <= lastTrimester; i++) {
+                    const trimester = i.toString();
+                    if(data[trimester]?.[subject]) {
+                        grades.push(data[trimester][subject]);
+                    }
+                }
+                if (grades.length === 0) return null;
+                return Math.round(grades.reduce((sum, grade) => sum + grade, 0) / grades.length);
+            }
+
+            const subjectAverages = subjects.map(s => calculateAverage(s, allGrades, 3)).filter(avg => avg !== null) as number[];
+            const totalAverage = subjectAverages.length > 0 ? Math.round(subjectAverages.reduce((s, a) => s + a, 0) / subjectAverages.length) : null;
+            
+            const tableData = subjects.map(subject => {
+                const avg = calculateAverage(subject, allGrades, 3);
+                return [
+                    subject,
+                    allGrades["1"]?.[subject]?.toString() ?? '',
+                    allGrades["2"]?.[subject]?.toString() ?? '',
+                    allGrades["3"]?.[subject]?.toString() ?? '',
+                    avg?.toString() ?? 'N/A'
+                ];
+            });
+
+            tableData.push([
+                { content: 'Promedio Total', styles: { fontStyle: 'bold' } },
+                '', '', '',
+                { content: totalAverage?.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
+            ]);
+
+            autoTable(doc, {
+                startY: lastTableY + 15,
+                head: [['Asignatura', '1er Trim.', '2do Trim.', '3er Trim.', 'Promedio']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { fillColor: primaryColor, textColor: "#ffffff", fontStyle: 'bold' },
+                styles: { cellPadding: 3, fontSize: 10 },
+                didParseCell: function (data) {
+                    if (data.section === 'body' && data.column.index >= 1) {
+                         const grade = parseInt(data.cell.text[0], 10);
+                         if (!isNaN(grade) && grade < 51) {
+                             data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                         }
+                    }
+                }
+            });
+
+            doc.save(`informe-rendimiento-alex-gomez-trimestre-${selectedTrimester}.pdf`);
+        }
+    }
+
 
     if (isLoading) {
         return (
@@ -183,7 +280,7 @@ export default function AutomatedReportView() {
                                     <SelectItem value="3">3er Trimestre</SelectItem>
                                   </SelectContent>
                                 </Select>
-                                <Button>
+                                <Button onClick={handleDownloadPdf}>
                                     <Download className="mr-2 h-4 w-4" />
                                     Descargar PDF
                                 </Button>
