@@ -104,7 +104,7 @@ const ParentStudentView = () => {
                         {filteredAbsences.length > 0 ? (
                             filteredAbsences.map((absence) => (
                             <TableRow key={absence.date}>
-                                <TableCell className="font-medium">{new Date(absence.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
+                                <TableCell className="font-medium">{new Date(`${absence.date}T00:00:00Z`).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</TableCell>
                                 <TableCell>{absence.subject}</TableCell>
                                 <TableCell className="text-muted-foreground">{absence.description}</TableCell>
                                 <TableCell className="text-right">
@@ -235,3 +235,5 @@ export default function AttendancePage() {
   }
   return <ParentStudentView />;
 }
+
+    
