@@ -135,7 +135,7 @@ export default function CalendarPage() {
           </div>
           <div className="lg:col-span-1">
             <CardHeader>
-                <CardTitle>
+                <CardTitle className="capitalize">
                   {date ? format(date, "eeee, d 'de' MMMM", { locale: es }) : "Seleccione una fecha"}
                 </CardTitle>
                 <CardDescription>Eventos programados para hoy.</CardDescription>
