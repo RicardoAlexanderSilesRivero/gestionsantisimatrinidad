@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ArrowRight, BookOpen, Building, MessageSquare, Megaphone } from "lucide-react";
@@ -28,7 +29,8 @@ const communicationChannels = [
     },
     { 
         id: "ciencias",
-        title: "Ciencias", S        description: "Novedades y guías de laboratorio.", 
+        title: "Ciencias", 
+        description: "Novedades y guías de laboratorio.", 
         icon: BookOpen, 
         unread: 0 
     },
