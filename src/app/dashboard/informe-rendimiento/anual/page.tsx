@@ -18,7 +18,6 @@ import {
   FileText,
   Download,
   ArrowLeft,
-  Sparkles,
   BarChart,
 } from 'lucide-react';
 import {
@@ -31,17 +30,17 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { GRADES_DATA, subjects } from '@/lib/mock-data';
 
 // Component to render the report with bold tags and newlines
 const FormattedReport = ({ text }: { text: string }) => {
     if (!text) return null;
-    // Replace markdown-style bold with <strong> and newlines with <p>
     const paragraphs = text.split('\n\n').map((paragraph, pIndex) => {
         const parts = paragraph.split(/(\*\*.*?\*\*)/).map((part, i) => {
             if (part.startsWith('**') && part.endsWith('**')) {
                 return <strong key={i} className="font-semibold text-primary">{part.replace(/\*\*/g, '')}</strong>;
             }
-            return <span key={i}>{part.replace(/\n/g, '')}</span>;
+            return <span key={i}>{part.replace(/\n/g, ' ')}</span>;
         });
         return <p key={pIndex} className="text-sm leading-relaxed">{parts}</p>;
     });
@@ -49,24 +48,27 @@ const FormattedReport = ({ text }: { text: string }) => {
     return <div className="space-y-4">{paragraphs}</div>;
 };
 
-
-const MOCK_GRADES_DATA = {
-    "1": { "Matemáticas": 80, "Física": 55, "Química": 68, "Biología": 85, "Ciencias Sociales": 88, "Filosofía": 90, "Inglés": 92, "Artes Plásticas y Visuales": 80, "Música": 85, "Educación Física": 95 },
-    "2": { "Matemáticas": 75, "Física": 60, "Química": 72, "Biología": 82, "Ciencias Sociales": 90, "Filosofía": 85, "Inglés": 93, "Artes Plásticas y Visuales": 82, "Música": 88, "Educación Física": 96 },
-    "3": { "Matemáticas": 85, "Física": 65, "Química": 75, "Biología": 88, "Ciencias Sociales": 92, "Filosofía": 88, "Inglés": 95, "Artes Plásticas y Visuales": 85, "Música": 90, "Educación Física": 98 }
-};
+type GradesData = typeof GRADES_DATA;
 
 export default function AnnualReportPage() {
-    const [isLoading, setIsLoading] = useState(false);
-    
-    const annualData = useMemo(() => {
-        const subjects = Object.keys(MOCK_GRADES_DATA["1"]);
-        const annualAverages: Record<string, number> = {};
+    const [isLoading, setIsLoading] = useState(true);
+    const [grades, setGrades] = useState<GradesData['student'] | null>(null);
 
+    useEffect(() => {
+        setTimeout(() => {
+            setGrades(GRADES_DATA.student);
+            setIsLoading(false);
+        }, 500);
+    }, []);
+
+    const annualData = useMemo(() => {
+        if (!grades) return null;
+
+        const annualAverages: Record<string, number> = {};
         subjects.forEach(subject => {
-            const grade1 = MOCK_GRADES_DATA["1"][subject] || 0;
-            const grade2 = MOCK_GRADES_DATA["2"][subject] || 0;
-            const grade3 = MOCK_GRADES_DATA["3"][subject] || 0;
+            const grade1 = grades["1"]?.[subject]?.final || 0;
+            const grade2 = grades["2"]?.[subject]?.final || 0;
+            const grade3 = grades["3"]?.[subject]?.final || 0;
             annualAverages[subject] = Math.round((grade1 + grade2 + grade3) / 3);
         });
 
@@ -74,10 +76,10 @@ export default function AnnualReportPage() {
         
         const outstandingSubjects = Object.entries(annualAverages).filter(([,avg]) => avg >= 70);
         const improvementSubjects = Object.entries(annualAverages).filter(([,avg]) => avg < 70);
-        const bestSubject = Object.entries(annualAverages).reduce((max, entry) => entry[1] > max[1] ? entry : max);
+        const bestSubject = Object.entries(annualAverages).reduce((max, entry) => entry[1] > max[1] ? entry : max, ['', 0]);
 
 
-        // GENERATE REPORT TEXT
+        // GENERATE REPORT TEXT from template
         const studentName = "Ricardo Siles";
         const course = "6to 'B' de Secundaria";
         const currentYear = new Date().getFullYear();
@@ -111,24 +113,26 @@ export default function AnnualReportPage() {
             });
         }
 
-        report += `**Conclusiones y Proyecciones Futuras**\nEl cierre de este ciclo académico es el momento perfecto para reflexionar sobre su trayectoria y establecer nuevas metas. Los logros obtenidos en **${bestSubject[0]}** demuestran claramente su capacidad para alcanzar la excelencia. Le animamos a aplicar las mismas estrategias de estudio, perseverancia y dedicación en todas sus asignaturas.\n\n`;
+        if (bestSubject[0]) {
+            report += `**Conclusiones y Proyecciones Futuras**\nEl cierre de este ciclo académico es el momento perfecto para reflexionar sobre su trayectoria y establecer nuevas metas. Los logros obtenidos en **${bestSubject[0]}** demuestran claramente su capacidad para alcanzar la excelencia. Le animamos a aplicar las mismas estrategias de estudio, perseverancia y dedicación en todas sus asignaturas.\n\n`;
+        }
         report += `Le invitamos a ver este informe como una hoja de ruta para su crecimiento. La educación es un proceso continuo, y cada año le brinda la oportunidad de superar desafíos y descubrir nuevas fortalezas. Estamos seguros de que, con el compromiso necesario, el próximo año escolar traerá consigo aún más éxitos.\n\n`;
         report += `Atentamente,\nDirección Académica del Colegio Santísima Trinidad`;
 
 
         return {
             reportText: report,
-            chartData: Object.keys(MOCK_GRADES_DATA).map(trimester => {
-                const grades = Object.values(MOCK_GRADES_DATA[trimester as keyof typeof MOCK_GRADES_DATA]);
-                const average = Math.round(grades.reduce((sum, g) => sum + g, 0) / grades.length);
+            chartData: Object.keys(grades).map(trimester => {
+                const trimesterGrades = Object.values(grades[trimester as keyof typeof grades]).map(s => s.final);
+                const average = Math.round(trimesterGrades.reduce((sum, g) => sum + g, 0) / trimesterGrades.length);
                 return { name: `Trim. ${trimester}`, "Promedio General": average }
             })
         };
 
-    }, []);
+    }, [grades]);
 
      const handleDownloadPdf = () => {
-        if (!annualData) return;
+        if (!annualData || !grades) return;
 
         const doc = new jsPDF();
         const primaryColor = "#3CB371";
@@ -166,16 +170,12 @@ export default function AnnualReportPage() {
             const splitText = doc.splitTextToSize(reportTextForPdf, 180);
             doc.text(splitText, 14, headerY + 25);
             
-            // This is a bit of a hack to get the Y position after the text
-            const textFinalY = doc.getTextDimensions(splitText).h + headerY + 25;
-
             // Generate Table Data
-            const subjects = Object.keys(MOCK_GRADES_DATA["1"]);
             const annualAverages: Record<string, number> = {};
             subjects.forEach(subject => {
-                const grade1 = MOCK_GRADES_DATA["1"][subject] || 0;
-                const grade2 = MOCK_GRADES_DATA["2"][subject] || 0;
-                const grade3 = MOCK_GRADES_DATA["3"][subject] || 0;
+                const grade1 = grades["1"]?.[subject]?.final || 0;
+                const grade2 = grades["2"]?.[subject]?.final || 0;
+                const grade3 = grades["3"]?.[subject]?.final || 0;
                 annualAverages[subject] = Math.round((grade1 + grade2 + grade3) / 3);
             });
              const overallAverage = Math.round(Object.values(annualAverages).reduce((sum, avg) => sum + avg, 0) / subjects.length);
@@ -211,6 +211,14 @@ export default function AnnualReportPage() {
             doc.save(`informe-anual-ricardo-siles.pdf`);
         }
     };
+
+    if (isLoading) {
+      return (
+          <div className="flex items-center justify-center h-[calc(100vh-10rem)]">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          </div>
+      );
+    }
 
 
     return (
@@ -287,4 +295,3 @@ export default function AnnualReportPage() {
         </div>
     );
 }
-

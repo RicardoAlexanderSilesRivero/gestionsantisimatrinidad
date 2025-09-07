@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "../ui/button";
+import { GRADES_DATA, subjects } from "@/lib/mock-data";
 
 const upcomingEvents = [
     { title: "Examen Trimestral", subject: "Matemáticas", date: "En 2 días", type: "exam" },
@@ -18,6 +19,12 @@ const newAnnouncements = [
 ]
 
 export default function ParentDashboard() {
+  const latestTrimester = "3";
+  const grades = GRADES_DATA.student[latestTrimester];
+  const gradesArray = Object.values(grades).map(g => g.final);
+  const average = Math.round(gradesArray.reduce((sum, g) => sum + g, 0) / gradesArray.length);
+
+
   return (
     <div className="space-y-6">
       <div>
@@ -25,7 +32,7 @@ export default function ParentDashboard() {
         <p className="text-muted-foreground">Bienvenida, Maria. Resumen del progreso de Ricardo Siles.</p>
        </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <InfoCard title="Promedio de Ricardo" value="88" icon={ClipboardCheck} details="Rendimiento del período actual" />
+        <InfoCard title="Promedio de Ricardo" value={average.toString()} icon={ClipboardCheck} details="Rendimiento del período actual" />
         <InfoCard title="Próximo Evento" value="Examen" icon={CalendarClock} details="Matemáticas, en 2 días" />
         <InfoCard title="Asistencia" value="98%" icon={UserCheck} details="2 ausencias justificadas" />
         <InfoCard title="Comunicados Nuevos" value="2" icon={Bell} details="En 2 canales" />

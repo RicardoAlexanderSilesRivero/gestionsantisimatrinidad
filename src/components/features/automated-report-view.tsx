@@ -7,38 +7,8 @@ import autoTable from "jspdf-autotable";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, FileText, Download, Award, TrendingUp, TrendingDown, ArrowLeft } from "lucide-react";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
-
-// --- Mock Data Generation ---
-const subjects = [
-    "Matemáticas", "Física", "Química", "Biología", "Ciencias Sociales",
-    "Filosofía", "Inglés", "Artes Plásticas y Visuales", "Música", "Educación Física",
-];
-
-const generateTrimesterGrades = () => {
-    return subjects.reduce((acc, subject) => {
-        const randomFactor = Math.random();
-        let grade;
-        if (randomFactor < 0.1) grade = Math.floor(Math.random() * 20) + 31;
-        else if (randomFactor < 0.3) grade = Math.floor(Math.random() * 24) + 51;
-        else grade = Math.floor(Math.random() * 26) + 75;
-        
-        if (["Física", "Química"].includes(subject)) grade = Math.max(31, grade - 10);
-        if (["Música", "Educación Física"].includes(subject)) grade = Math.min(100, grade + 10);
-        
-        acc[subject] = grade;
-        return acc;
-    }, {} as Record<string, number>);
-};
-
-const generateAllGrades = () => ({
-    "1": generateTrimesterGrades(),
-    "2": generateTrimesterGrades(),
-    "3": generateTrimesterGrades(),
-});
-// --- End Mock Data ---
-
+import { GRADES_DATA, subjects } from "@/lib/mock-data";
 
 // --- Report Generation Logic ---
 const getGeneralPerformanceMessage = (average: number, studentName: string): string => {
@@ -84,13 +54,15 @@ interface TrimesterReportViewProps {
     trimester: "1" | "2" | "3";
 }
 
+type GradesData = typeof GRADES_DATA;
+
 export default function TrimesterReportView({ trimester }: TrimesterReportViewProps) {
     const [isLoading, setIsLoading] = useState(true);
-    const [allGrades, setAllGrades] = useState<Record<string, Record<string, number>> | null>(null);
+    const [allGrades, setAllGrades] = useState<GradesData['student'] | null>(null);
 
     useEffect(() => {
         setTimeout(() => {
-            setAllGrades(generateAllGrades());
+            setAllGrades(GRADES_DATA.student);
             setIsLoading(false);
         }, 500);
     }, []);
@@ -102,29 +74,31 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
         const trimesterGrades = allGrades[trimester];
         if (!trimesterGrades) return null;
         
-        const gradesArray = Object.values(trimesterGrades);
+        const gradesArray = Object.values(trimesterGrades).map(g => g.final);
         const average = Math.round(gradesArray.reduce((sum, grade) => sum + grade, 0) / gradesArray.length);
 
         const generalMessage = getGeneralPerformanceMessage(average, studentName);
         
-        const bestSubject = Object.entries(trimesterGrades).reduce((max, entry) => entry[1] > max[1] ? entry : max);
-        const worstSubject = Object.entries(trimesterGrades).reduce((min, entry) => entry[1] < min[1] ? entry : min);
+        const subjectsWithGrades = Object.entries(trimesterGrades).map(([subject, data]) => ({ subject, grade: data.final }));
+
+        const bestSubjectEntry = subjectsWithGrades.reduce((max, entry) => entry.grade > max.grade ? entry : max);
+        const worstSubjectEntry = subjectsWithGrades.reduce((min, entry) => entry.grade < min.grade ? entry : min);
 
         const subjectMessages: string[] = [];
-        const bestSubjectMessage = getSubjectPerformanceMessage(bestSubject[0], bestSubject[1]);
+        const bestSubjectMessage = getSubjectPerformanceMessage(bestSubjectEntry.subject, bestSubjectEntry.grade);
         if (bestSubjectMessage) subjectMessages.push(bestSubjectMessage);
 
-        if (worstSubject[0] !== bestSubject[0] && worstSubject[1] < 51) {
-             const worstSubjectMessage = getSubjectPerformanceMessage(worstSubject[0], worstSubject[1]);
+        if (worstSubjectEntry.subject !== bestSubjectEntry.subject && worstSubjectEntry.grade < 51) {
+             const worstSubjectMessage = getSubjectPerformanceMessage(worstSubjectEntry.subject, worstSubjectEntry.grade);
              if (worstSubjectMessage) subjectMessages.push(worstSubjectMessage);
         }
 
-        const fullReport = [generalMessage, ...subjectMessages, "\nAtentamente,\n\nSantísima Trinidad"].join("\n\n");
+        const fullReport = [generalMessage, ...subjectMessages, "\nAtentamente,\n\nDirección Académica"].join("\n\n");
 
         return {
             average,
-            bestSubject,
-            worstSubject,
+            bestSubject: [bestSubjectEntry.subject, bestSubjectEntry.grade],
+            worstSubject: [worstSubjectEntry.subject, worstSubjectEntry.grade],
             fullReport,
         };
 
@@ -173,46 +147,23 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
             const splitText = doc.splitTextToSize(reportText, 180);
             doc.text(splitText, 14, headerY + 25);
             
-            // This is a bit of a hack to get the Y position after the text
             const textFinalY = doc.getTextDimensions(splitText).h + headerY + 25;
 
             // Table
-            const selectedTrimesterInt = parseInt(trimester);
-            const calculateAverage = (subject: string, data: Record<string, Record<string, number>>, lastTrimester: number) => {
-                const grades = [];
-                for (let i = 1; i <= lastTrimester; i++) {
-                    const t = i.toString();
-                    if(data[t]?.[subject]) {
-                        grades.push(data[t][subject]);
-                    }
-                }
-                if (grades.length === 0) return null;
-                return Math.round(grades.reduce((sum, grade) => sum + grade, 0) / grades.length);
-            }
-
-            const subjectAverages = subjects.map(s => calculateAverage(s, allGrades, selectedTrimesterInt)).filter(avg => avg !== null) as number[];
-            const totalAverage = subjectAverages.length > 0 ? Math.round(subjectAverages.reduce((s, a) => s + a, 0) / subjectAverages.length) : null;
+            const trimesterGrades = allGrades[trimester];
+            const tableData = subjects.map(subject => [
+                subject,
+                trimesterGrades?.[subject]?.final?.toString() ?? 'N/A'
+            ]);
             
-            const tableData = subjects.map(subject => {
-                 const avg = calculateAverage(subject, allGrades, selectedTrimesterInt);
-                return [
-                    subject,
-                    allGrades["1"]?.[subject]?.toString() ?? '',
-                    selectedTrimesterInt >= 2 ? (allGrades["2"]?.[subject]?.toString() ?? '') : '',
-                    selectedTrimesterInt >= 3 ? (allGrades["3"]?.[subject]?.toString() ?? '') : '',
-                    avg?.toString() ?? 'N/A'
-                ];
-            });
-
              tableData.push([
-                { content: 'Promedio Total', styles: { fontStyle: 'bold' } },
-                '', '', '',
-                { content: totalAverage?.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
+                { content: 'Promedio General', styles: { fontStyle: 'bold' } },
+                { content: reportData.average.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
             ]);
 
             autoTable(doc, {
                 startY: textFinalY + 5,
-                head: [['Asignatura', '1er Trim.', '2do Trim.', '3er Trim.', 'Promedio']],
+                head: [['Asignatura', 'Calificación Final']],
                 body: tableData,
                 theme: 'grid',
                 headStyles: { fillColor: primaryColor, textColor: "#ffffff", fontStyle: 'bold' },
@@ -246,12 +197,18 @@ export default function TrimesterReportView({ trimester }: TrimesterReportViewPr
     
     if (!reportData) {
          return (
-            <Card>
-                <CardHeader>
-                     <CardTitle>Informe no disponible</CardTitle>
-                     <CardDescription>No hay datos disponibles para el trimestre seleccionado.</CardDescription>
-                </CardHeader>
-            </Card>
+             <div className="space-y-6">
+                <Link href="/dashboard/informe-rendimiento" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                    <ArrowLeft className="w-4 h-4" />
+                    Volver al Centro de Informes
+                </Link>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Informe no disponible</CardTitle>
+                        <CardDescription>No hay datos disponibles para el trimestre seleccionado.</CardDescription>
+                    </CardHeader>
+                </Card>
+             </div>
         );
     }
 

@@ -41,47 +41,7 @@ import {
 } from "recharts";
 import { useRole } from "@/context/role-provider";
 import { Badge } from "../ui/badge";
-
-const subjects = [
-    "Matemáticas",
-    "Física",
-    "Química",
-    "Biología",
-    "Ciencias Sociales",
-    "Filosofía",
-    "Inglés",
-    "Artes Plásticas y Visuales",
-    "Música",
-    "Educación Física",
-];
-
-const generateSubjectGrades = () => {
-    const examsGrade = Math.floor(Math.random() * 31) + 70;
-    const tasksGrade = Math.floor(Math.random() * 31) + 70;
-    const attendancePercentage = Math.floor(Math.random() * 21) + 80; // 80-100%
-
-    const finalGrade = Math.round((examsGrade * 0.5) + (tasksGrade * 0.4) + (attendancePercentage * 0.1));
-
-    return {
-        final: finalGrade,
-        breakdown: {
-            exams: { grade: examsGrade, comment: "Buen desempeño en evaluaciones sumativas." },
-            tasks: { grade: tasksGrade, comment: "Entrega constante y de calidad." },
-            attendance: { percentage: attendancePercentage, comment: "Participación activa y regular." },
-        }
-    };
-};
-
-const generateGradesData = () => {
-    const data: Record<string, Record<string, any>> = {};
-    for (let i = 1; i <= 3; i++) {
-        data[i.toString()] = subjects.reduce((acc, subject) => {
-            acc[subject] = generateSubjectGrades();
-            return acc;
-        }, {} as Record<string, any>);
-    }
-    return { student: data };
-};
+import { subjects, GRADES_DATA } from "@/lib/mock-data";
 
 const getGradeColor = (grade: number) => {
   if (grade >= 90) return "text-green-500";
@@ -90,7 +50,7 @@ const getGradeColor = (grade: number) => {
   return "text-red-500";
 };
 
-type GradesData = ReturnType<typeof generateGradesData>;
+type GradesData = typeof GRADES_DATA;
 
 const calculateAverage = (subject: string, data: GradesData['student'], lastTrimester: number) => {
     const grades = [];
@@ -112,9 +72,8 @@ export default function GradesView() {
   const [gradesData, setGradesData] = useState<GradesData | null>(null);
 
   useEffect(() => {
-    // We are generating the data on the client side to avoid hydration errors
     const timeoutId = setTimeout(() => {
-        setGradesData(generateGradesData());
+        setGradesData(GRADES_DATA);
         setSelectedSubject(subjects[0]);
     }, 500);
 
@@ -182,7 +141,7 @@ export default function GradesView() {
         doc.text("Curso:", 120, headerY);
         doc.text("6to 'B' de Secundaria", 140, headerY);
         doc.text("Gestión:", 120, headerY + 7);
-        doc.text("2025", 140, headerY + 7);
+        doc.text(new Date().getFullYear().toString(), 140, headerY + 7);
 
         doc.setLineWidth(0.5);
         doc.setDrawColor(primaryColor);

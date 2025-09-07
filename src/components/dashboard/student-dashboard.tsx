@@ -1,10 +1,12 @@
-import { Bell, CalendarClock, ClipboardCheck, ArrowRight, MessageSquare } from "lucide-react";
+import { Bell, CalendarClock, ClipboardCheck, ArrowRight, MessageSquare, BookOpen } from "lucide-react";
 import { InfoCard } from "@/components/info-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "../ui/button";
+import { GRADES_DATA } from "@/lib/mock-data";
+
 
 const upcomingEvents = [
     { title: "Examen Trimestral", subject: "Matemáticas", date: "En 2 días", type: "exam" },
@@ -19,6 +21,11 @@ const newAnnouncements = [
 ]
 
 export default function StudentDashboard() {
+  const latestTrimester = "3";
+  const grades = GRADES_DATA.student[latestTrimester];
+  const gradesArray = Object.values(grades).map(g => g.final);
+  const average = Math.round(gradesArray.reduce((sum, g) => sum + g, 0) / gradesArray.length);
+
   return (
     <div className="space-y-6">
        <div>
@@ -26,10 +33,10 @@ export default function StudentDashboard() {
         <p className="text-muted-foreground">Bienvenido, Ricardo. Aquí tienes un resumen de tu actividad.</p>
        </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <InfoCard title="Promedio General" value="88" icon={ClipboardCheck} details="Trimestre actual" />
+        <InfoCard title="Promedio General" value={average.toString()} icon={ClipboardCheck} details="Trimestre actual" />
         <InfoCard title="Próximo Evento" value="Examen" icon={CalendarClock} details="Matemáticas, en 2 días" />
         <InfoCard title="Comunicados Nuevos" value="4" icon={Bell} details="En 3 canales" />
-        <InfoCard title="Materias" value="10" icon={MessageSquare} details="Canales de comunicación" />
+        <InfoCard title="Materias" value="11" icon={BookOpen} details="Canales de comunicación" />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
