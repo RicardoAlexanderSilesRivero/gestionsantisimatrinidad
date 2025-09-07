@@ -84,7 +84,7 @@ export default function AnnualReportPage() {
         const course = "6to 'B' de Secundaria";
         const currentYear = new Date().getFullYear();
 
-        let report = `INFORME FINAL DEL AÑO ESCOLAR ${currentYear}\n\n`;
+        let report = `**INFORME FINAL DEL AÑO ESCOLAR ${currentYear}**\n\n`;
         report += `**Nombre del Estudiante:** ${studentName}\n`;
         report += `**Curso:** ${course}\n`;
         report += `**Promedio General Anual:** ${overallAverage}\n\n`;
@@ -175,12 +175,14 @@ export default function AnnualReportPage() {
 
             // Report Body
             doc.setFontSize(11);
-            const reportTextForPdf = annualData.reportText.replace(/\*\*/g, "");
-            const paragraphs = reportTextForPdf.split('\n\n');
+            const paragraphs = annualData.reportText.split('\n\n');
             const lineHeight = 5; // approx height for a line in mm
             
             paragraphs.forEach(paragraph => {
-                const lines = doc.splitTextToSize(paragraph, pageWidth - margin * 2);
+                const isTitle = paragraph.startsWith('**') && paragraph.endsWith('**');
+                const textToRender = paragraph.replace(/\*\*/g, "");
+
+                const lines = doc.splitTextToSize(textToRender, pageWidth - margin * 2);
                 const paragraphHeight = lines.length * lineHeight;
 
                 if (currentY + paragraphHeight > usableHeight) {
@@ -188,6 +190,12 @@ export default function AnnualReportPage() {
                     currentY = margin;
                 }
                 
+                if(isTitle) {
+                    doc.setFont("helvetica", "bold");
+                } else {
+                    doc.setFont("helvetica", "normal");
+                }
+
                 doc.text(lines, margin, currentY);
                 currentY += paragraphHeight + lineHeight; // Add extra space between paragraphs
             });
