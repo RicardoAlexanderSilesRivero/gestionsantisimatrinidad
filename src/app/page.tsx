@@ -14,9 +14,6 @@ export default function LoginPage() {
             <Image src="/logo.png" alt="Santísima Trinidad Logo" width={40} height={40} />
             <h1 className="text-4xl font-bold font-headline">Santísima Trinidad</h1>
             </div>
-          <p className="text-balance text-muted-foreground">
-            La plataforma integral para la comunidad escolar.
-          </p>
         </div>
         <Card className="shadow-lg">
           <CardHeader>
