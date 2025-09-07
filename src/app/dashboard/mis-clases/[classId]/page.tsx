@@ -76,6 +76,8 @@ export default function ClassManagementPage() {
   const [resources, setResources] = useState<Resource[]>(classData?.resources || []);
   const [isAddResourceModalOpen, setIsAddResourceModalOpen] = useState(false);
   const [newResource, setNewResource] = useState({ title: '', type: 'pdf' as Resource['type'], url: '' });
+  const [isEditResourceModalOpen, setIsEditResourceModalOpen] = useState(false);
+  const [editingResource, setEditingResource] = useState<Resource | null>(null);
 
   if (!classData) {
     return (
@@ -108,7 +110,7 @@ export default function ClassManagementPage() {
       setIsAddUnitModalOpen(false);
   };
 
-  const openEditModal = (unit: PlanUnit) => {
+  const openEditUnitModal = (unit: PlanUnit) => {
     setEditingUnit(unit);
     setIsEditUnitModalOpen(true);
   };
@@ -136,6 +138,23 @@ export default function ClassManagementPage() {
       setNewResource({ title: '', type: 'pdf', url: '' });
       setIsAddResourceModalOpen(false);
   };
+
+  const openEditResourceModal = (resource: Resource) => {
+      setEditingResource(resource);
+      setIsEditResourceModalOpen(true);
+  }
+  
+  const handleEditResource = () => {
+      if (!editingResource) return;
+      setResources(resources.map(r => r.id === editingResource.id ? editingResource : r));
+      setEditingResource(null);
+      setIsEditResourceModalOpen(false);
+  }
+
+  const handleDeleteResource = (resourceId: number) => {
+      setResources(resources.filter(r => r.id !== resourceId));
+  }
+
 
   const getResourceIcon = (type: Resource['type']) => {
     switch (type) {
@@ -298,7 +317,7 @@ export default function ClassManagementPage() {
                                         </SelectContent>
                                     </Select>
                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <Button variant="ghost" size="icon" onClick={() => openEditModal(unit)}>
+                                        <Button variant="ghost" size="icon" onClick={() => openEditUnitModal(unit)}>
                                             <Edit className="h-4 w-4" />
                                             <span className="sr-only">Editar</span>
                                         </Button>
@@ -477,32 +496,127 @@ export default function ClassManagementPage() {
                         const isLink = resource.type === 'link' || resource.type === 'video';
 
                         return (
-                            <div key={resource.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
+                            <div key={resource.id} className="group flex items-center justify-between p-4 rounded-lg bg-secondary">
                                 <div className="flex items-center gap-4">
                                     <Icon className="w-6 h-6 text-primary" />
                                     <p className="font-medium">{resource.title}</p>
                                 </div>
-                                {isLink ? (
-                                    <a href={resource.url} target="_blank" rel="noopener noreferrer">
-                                        <Button variant="outline" size="sm">
-                                            Abrir Enlace
-                                            <LinkIcon className="ml-2 h-4 w-4" />
+                                <div className="flex items-center gap-2">
+                                    {isLink ? (
+                                        <a href={resource.url} target="_blank" rel="noopener noreferrer">
+                                            <Button variant="outline" size="sm">
+                                                Abrir Enlace
+                                                <LinkIcon className="ml-2 h-4 w-4" />
+                                            </Button>
+                                        </a>
+                                    ) : (
+                                        <Button variant="outline" size="icon">
+                                            <Download className="h-4 w-4" />
+                                            <span className="sr-only">Descargar</span>
                                         </Button>
-                                    </a>
-                                ) : (
-                                    <Button variant="outline" size="icon">
-                                        <Download className="h-4 w-4" />
-                                        <span className="sr-only">Descargar</span>
-                                    </Button>
-                                )}
+                                    )}
+                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Button variant="ghost" size="icon" onClick={() => openEditResourceModal(resource)}>
+                                            <Edit className="h-4 w-4" />
+                                            <span className="sr-only">Editar</span>
+                                        </Button>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                    <Trash2 className="h-4 w-4" />
+                                                    <span className="sr-only">Eliminar</span>
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Esta acción no se puede deshacer. Esto eliminará permanentemente el recurso 
+                                                        <span className="font-bold"> "{resource.title}"</span>.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDeleteResource(resource.id)}>
+                                                        Continuar
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
+                                </div>
                             </div>
                         )
                     })}
                     </div>
                 </CardContent>
             </Card>
+
+             <Dialog open={isEditResourceModalOpen} onOpenChange={setIsEditResourceModalOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Editar Recurso</DialogTitle>
+                        <DialogDescription>Modifique los detalles del recurso y guarde los cambios.</DialogDescription>
+                    </DialogHeader>
+                    {editingResource && (
+                         <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="edit-resource-title" className="text-right">Título</Label>
+                                <Input
+                                    id="edit-resource-title"
+                                    value={editingResource.title}
+                                    onChange={(e) => setEditingResource({ ...editingResource, title: e.target.value })}
+                                    className="col-span-3"
+                                />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="edit-resource-type" className="text-right">Tipo</Label>
+                                    <Select
+                                    value={editingResource.type}
+                                    onValueChange={(value: Resource['type']) => setEditingResource({...editingResource, type: value})}
+                                    >
+                                    <SelectTrigger className="col-span-3">
+                                        <SelectValue placeholder="Seleccionar Tipo" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="pdf">PDF</SelectItem>
+                                        <SelectItem value="link">Enlace</SelectItem>
+                                        <SelectItem value="video">Video</SelectItem>
+                                    </SelectContent>
+                                    </Select>
+                            </div>
+                            {editingResource.type === 'link' || editingResource.type === 'video' ? (
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="edit-resource-url" className="text-right">URL</Label>
+                                    <Input
+                                        id="edit-resource-url"
+                                        value={editingResource.url}
+                                        onChange={(e) => setEditingResource({ ...editingResource, url: e.target.value })}
+                                        className="col-span-3"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="edit-resource-file" className="text-right">Archivo</Label>
+                                    <Input
+                                        id="edit-resource-file"
+                                        type="file"
+                                        className="col-span-3"
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsEditResourceModalOpen(false)}>Cancelar</Button>
+                        <Button onClick={handleEditResource}>Guardar Cambios</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </TabsContent>
       </Tabs>
     </div>
   );
 }
+
+    
