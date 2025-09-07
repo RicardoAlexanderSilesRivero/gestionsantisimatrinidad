@@ -8,6 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -16,6 +17,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableFooter,
 } from "@/components/ui/table";
 import {
   Accordion,
@@ -138,6 +140,14 @@ export default function GradesView() {
   }
   
   const historicGrades = selectedSubject ? getHistoricGrades(selectedSubject) : [];
+  
+  const subjectAverages = subjects
+      .map(subject => calculateAverage(subject, currentData, lastActiveTrimester))
+      .filter((avg): avg is number => avg !== null);
+
+  const totalAverage = subjectAverages.length > 0 
+      ? Math.round(subjectAverages.reduce((sum, avg) => sum + avg, 0) / subjectAverages.length) 
+      : null;
 
 
   return (
@@ -213,6 +223,15 @@ export default function GradesView() {
                     )
                   })}
                 </TableBody>
+                <TableFooter>
+                  <TableRow>
+                    <TableCell colSpan={4} className="font-bold text-base">Promedio Total</TableCell>
+                    <TableCell className={`text-right font-extrabold text-xl ${getGradeColor(totalAverage ?? 0)}`}>
+                      {totalAverage ?? "N/A"}
+                    </TableCell>
+                    <TableCell></TableCell>
+                  </TableRow>
+                </TableFooter>
               </Table>
             </CardContent>
           </Card>
@@ -268,7 +287,7 @@ export default function GradesView() {
                                             </Button>
                                         )}
                                     </div>
-                                </AccordionContent>
+                                </AccordionContent
                            </AccordionItem>
                         ))}
                     </Accordion>
