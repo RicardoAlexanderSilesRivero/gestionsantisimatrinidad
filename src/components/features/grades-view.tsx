@@ -8,7 +8,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -65,22 +64,17 @@ const generateSubjectGrades = () => ({
     ]
 });
 
-const generateGradesData = () => ({
-    student: {
-        "1": subjects.reduce((acc, subject) => {
+
+const generateGradesData = () => {
+    const data: Record<string, Record<string, any>> = {};
+    for (let i = 1; i <= 3; i++) {
+        data[i.toString()] = subjects.reduce((acc, subject) => {
             acc[subject] = generateSubjectGrades();
             return acc;
-        }, {} as Record<string, any>),
-        "2": subjects.reduce((acc, subject) => {
-             acc[subject] = generateSubjectGrades();
-            return acc;
-        }, {} as Record<string, any>),
-         "3": subjects.reduce((acc, subject) => {
-            acc[subject] = generateSubjectGrades();
-           return acc;
-       }, {} as Record<string, any>),
+        }, {} as Record<string, any>);
     }
-});
+    return { student: data };
+};
 
 
 const getGradeColor = (grade: number) => {
@@ -96,7 +90,7 @@ const calculateAverage = (subject: string, data: GradesData['student'], lastTrim
     const grades = [];
     for (let i = 1; i <= lastTrimester; i++) {
         const trimester = i.toString() as keyof typeof data;
-        if(data[trimester][subject]?.final) {
+        if(data[trimester]?.[subject]?.final) {
             grades.push(data[trimester][subject].final);
         }
     }
@@ -107,16 +101,15 @@ const calculateAverage = (subject: string, data: GradesData['student'], lastTrim
 
 export default function GradesView() {
   const { role } = useRole();
-  const [selectedTrimester, setSelectedTrimester] = useState("2");
+  const [selectedTrimester, setSelectedTrimester] = useState("3");
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [gradesData, setGradesData] = useState<GradesData | null>(null);
 
   useEffect(() => {
-    // Generate data on client side only to avoid hydration errors
-    setGradesData(generateGradesData());
-    setSelectedSubject(subjects[0]);
+      setGradesData(generateGradesData());
+      setSelectedSubject(subjects[0]);
   }, []);
-  
+
   if (!gradesData) {
       return (
           <div className="flex items-center justify-center h-[calc(100vh-10rem)]">
@@ -132,7 +125,7 @@ export default function GradesView() {
     const history = [];
     for (let i = 1; i <= 3; i++) {
         const trimester = i.toString() as keyof typeof currentData;
-        if(currentData[trimester][subject]?.final && i <= lastActiveTrimester) {
+        if(currentData[trimester]?.[subject]?.final && i <= lastActiveTrimester) {
             history.push({ trimester: `Trimestre ${i}`, grade: currentData[trimester][subject]?.final || 0 });
         }
     }
@@ -199,9 +192,9 @@ export default function GradesView() {
                 <TableBody>
                   {subjects.map((subject) => {
                     const average = calculateAverage(subject, currentData, lastActiveTrimester);
-                    const trimester1Grade = lastActiveTrimester >= 1 ? currentData["1"][subject]?.final : null;
-                    const trimester2Grade = lastActiveTrimester >= 2 ? currentData["2"][subject]?.final : null;
-                    const trimester3Grade = lastActiveTrimester >= 3 ? currentData["3"][subject]?.final : null;
+                    const trimester1Grade = lastActiveTrimester >= 1 ? currentData["1"]?.[subject]?.final : null;
+                    const trimester2Grade = lastActiveTrimester >= 2 ? currentData["2"]?.[subject]?.final : null;
+                    const trimester3Grade = lastActiveTrimester >= 3 ? currentData["3"]?.[subject]?.final : null;
 
                     return (
                         <TableRow 
@@ -287,7 +280,7 @@ export default function GradesView() {
                                             </Button>
                                         )}
                                     </div>
-                                </AccordionContent
+                                </AccordionContent>
                            </AccordionItem>
                         ))}
                     </Accordion>
