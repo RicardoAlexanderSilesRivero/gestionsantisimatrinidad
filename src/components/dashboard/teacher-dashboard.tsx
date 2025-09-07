@@ -1,3 +1,4 @@
+
 import { Users, ClipboardList, MessageSquare, Calendar, ArrowRight, BookOpen } from "lucide-react";
 import { InfoCard } from "@/components/info-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -97,7 +98,7 @@ export default function TeacherDashboard() {
             <Link href="/dashboard/informe-rendimiento">
                  <Button variant="outline" className="w-full h-24 flex flex-col gap-2">
                     <BookOpen className="w-8 h-8 text-primary"/>
-                    <span className="text-base">Generar Informes</span>
+                    <span className="text-base">Ver Informes</span>
                 </Button>
             </Link>
         </CardContent>
