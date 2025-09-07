@@ -16,30 +16,58 @@ const communicationChannels = [
     { 
         id: "matematicas",
         title: "Matemáticas", 
-        description: "Anuncios y recordatorios de la Prof. Inés.", 
+        description: "Anuncios y recordatorios de la materia.", 
         icon: BookOpen, 
         unread: 2 
     },
     { 
-        id: "historia",
-        title: "Historia", 
-        description: "Material de apoyo y fechas importantes del Prof. Carlos.", 
+        id: "fisica",
+        title: "Física", 
+        description: "Anuncios y recordatorios de la materia.", 
         icon: BookOpen, 
         unread: 0 
     },
     { 
-        id: "ciencias",
-        title: "Ciencias", 
-        description: "Novedades y guías de laboratorio.", 
-        icon: BookOpen, 
-        unread: 0 
-    },
-    { 
-        id: "literatura",
-        title: "Literatura", 
-        description: "Lecturas recomendadas y tareas.", 
+        id: "quimica",
+        title: "Química", 
+        description: "Anuncios y recordatorios de la materia.", 
         icon: BookOpen, 
         unread: 1 
+    },
+    { 
+        id: "biologia",
+        title: "Biología", 
+        description: "Anuncios y recordatorios de la materia.", 
+        icon: BookOpen, 
+        unread: 0 
+    },
+    { 
+        id: "ciencias-sociales",
+        title: "Ciencias Sociales", 
+        description: "Anuncios y recordatorios de la materia.", 
+        icon: BookOpen, 
+        unread: 0 
+    },
+    { 
+        id: "filosofia",
+        title: "Filosofía", 
+        description: "Anuncios y recordatorios de la materia.", 
+        icon: BookOpen, 
+        unread: 0 
+    },
+    { 
+        id: "ingles",
+        title: "Inglés", 
+        description: "Anuncios y recordatorios de la materia.", 
+        icon: BookOpen, 
+        unread: 1 
+    },
+    { 
+        id: "artes-plasticas",
+        title: "Artes Plásticas", 
+        description: "Anuncios y recordatorios de la materia.", 
+        icon: BookOpen, 
+        unread: 0 
     },
 ];
 
@@ -53,7 +81,7 @@ export default function ComunicadosPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {communicationChannels.map((channel) => (
           <Link href={`/dashboard/comunicados/${channel.id}`} key={channel.id}>
             <Card className="h-full flex flex-col hover:border-primary hover:shadow-lg transition-all duration-200">
