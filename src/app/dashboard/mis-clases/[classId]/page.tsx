@@ -2,14 +2,18 @@
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, BookOpen, FileText, Link as LinkIcon, Download, Upload } from "lucide-react";
+import { ArrowLeft, BookOpen, FileText, Link as LinkIcon, Download, Upload, PlusCircle, Edit, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Textarea } from '@/components/ui/textarea';
 
 const mockClassesData: Record<string, any> = {
   'fisica-6b': {
@@ -22,10 +26,10 @@ const mockClassesData: Record<string, any> = {
       { id: '004', name: 'Valeria Rojas', avatar: 'VR', status: 'regular' },
     ],
     plan: [
-        { unit: 1, title: 'Introducción a la Cinemática', status: 'completado' },
-        { unit: 2, title: 'Dinámica y Leyes de Newton', status: 'en_progreso' },
-        { unit: 3, title: 'Trabajo, Energía y Potencia', status: 'pendiente' },
-        { unit: 4, title: 'Termodinámica', status: 'pendiente' },
+        { unit: 1, title: 'Introducción a la Cinemática', status: 'completado', description: 'Estudio de los conceptos básicos del movimiento, velocidad y aceleración.' },
+        { unit: 2, title: 'Dinámica y Leyes de Newton', status: 'en_progreso', description: 'Análisis de las fuerzas y las tres leyes de Newton que rigen el movimiento de los cuerpos.' },
+        { unit: 3, title: 'Trabajo, Energía y Potencia', status: 'pendiente', description: '' },
+        { unit: 4, title: 'Termodinámica', status: 'pendiente', description: '' },
     ],
     resources: [
         { id: 1, type: 'pdf', title: 'Guía de Laboratorio N°1.pdf', icon: FileText },
@@ -35,11 +39,20 @@ const mockClassesData: Record<string, any> = {
   }
 };
 
+type PlanUnit = {
+  unit: number;
+  title: string;
+  status: 'completado' | 'en_progreso' | 'pendiente';
+  description: string;
+};
+
+
 export default function ClassManagementPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
-  const classData = mockClassesData[classId];
+  
+  const [classData, setClassData] = useState(mockClassesData[classId]);
 
   if (!classData) {
     return (
@@ -53,7 +66,18 @@ export default function ClassManagementPage() {
     );
   }
 
-  const { name, course, students, plan, resources } = classData;
+  const { name, course, students, resources } = classData;
+  const [plan, setPlan] = useState<PlanUnit[]>(classData.plan);
+
+  const handleStatusChange = (unitNumber: number, newStatus: PlanUnit['status']) => {
+    setPlan(plan.map(u => u.unit === unitNumber ? { ...u, status: newStatus } : u));
+  };
+
+  const handleDescriptionChange = (unitNumber: number, newDescription: string) => {
+    // This would ideally be debounced in a real app
+    setPlan(plan.map(u => u.unit === unitNumber ? { ...u, description: newDescription } : u));
+  };
+
 
   return (
     <div className="space-y-6">
@@ -116,23 +140,58 @@ export default function ClassManagementPage() {
 
         <TabsContent value="plan">
             <Card>
-                <CardHeader>
-                    <CardTitle>Plan de Estudios</CardTitle>
-                    <CardDescription>Progreso de las unidades temáticas de la materia.</CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle>Plan de Estudios</CardTitle>
+                        <CardDescription>Progreso de las unidades temáticas de la materia.</CardDescription>
+                    </div>
+                    <Button>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Agregar Unidad
+                    </Button>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                     {plan.map((unit: any) => (
-                        <div key={unit.unit} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
-                            <div className="flex items-center gap-4">
-                                <BookOpen className="w-6 h-6 text-primary"/>
-                                <div>
-                                    <p className="font-semibold">Unidad {unit.unit}: {unit.title}</p>
+                <CardContent className="space-y-2">
+                     {plan.map((unit: PlanUnit) => (
+                        <Collapsible key={unit.unit} className="border-b last:border-b-0">
+                            <div className="flex items-center justify-between p-4">
+                                <div className="flex items-center gap-4">
+                                    <BookOpen className="w-6 h-6 text-primary"/>
+                                    <div>
+                                        <CollapsibleTrigger asChild>
+                                          <p className="font-semibold cursor-pointer hover:underline">Unidad {unit.unit}: {unit.title}</p>
+                                        </CollapsibleTrigger>
+                                        <p className="text-sm text-muted-foreground">{unit.description.substring(0, 50)}{unit.description.length > 50 ? '...' : ''}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <Select value={unit.status} onValueChange={(value: PlanUnit['status']) => handleStatusChange(unit.unit, value)}>
+                                        <SelectTrigger className="w-[150px]">
+                                            <SelectValue placeholder="Estado" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="pendiente">Pendiente</SelectItem>
+                                            <SelectItem value="en_progreso">En Progreso</SelectItem>
+                                            <SelectItem value="completado">Completado</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
-                            <Badge variant={unit.status === 'completado' ? 'default' : unit.status === 'en_progreso' ? 'outline' : 'secondary'}>
-                                {unit.status === 'completado' ? 'Completado' : unit.status === 'en_progreso' ? 'En Progreso' : 'Pendiente'}
-                            </Badge>
-                        </div>
+                            <CollapsibleContent className="px-4 pb-4">
+                                <div className="space-y-2 p-4 bg-secondary rounded-lg">
+                                  <Label htmlFor={`desc-${unit.unit}`} className="font-semibold">Descripción de la Unidad</Label>
+                                  <Textarea 
+                                      id={`desc-${unit.unit}`}
+                                      value={unit.description}
+                                      onChange={(e) => handleDescriptionChange(unit.unit, e.target.value)}
+                                      placeholder="Agrega una breve descripción de los temas y objetivos de la unidad..."
+                                      className="h-24"
+                                  />
+                                   <div className="flex justify-end">
+                                      <Button size="sm">Guardar Descripción</Button>
+                                   </div>
+                                </div>
+                            </CollapsibleContent>
+                        </Collapsible>
                      ))}
                 </CardContent>
             </Card>
@@ -175,3 +234,5 @@ export default function ClassManagementPage() {
     </div>
   );
 }
+
+    
