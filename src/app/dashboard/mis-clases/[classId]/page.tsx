@@ -36,9 +36,9 @@ const mockClassesData: Record<string, any> = {
         { unit: 4, title: 'Termodinámica', status: 'pendiente', description: '' },
     ],
     resources: [
-        { id: 1, type: 'pdf', title: 'Guía de Laboratorio N°1.pdf', icon: FileText },
-        { id: 2, type: 'link', title: 'Video sobre Leyes de Newton', icon: LinkIcon },
-        { id: 3, type: 'pdf', title: 'Ejercicios Propuestos - Tema 2.pdf', icon: FileText },
+        { id: 1, type: 'pdf', title: 'Guía de Laboratorio N°1.pdf', url: '#' },
+        { id: 2, type: 'link', title: 'Video sobre Leyes de Newton', url: 'https://youtube.com' },
+        { id: 3, type: 'pdf', title: 'Ejercicios Propuestos - Tema 2.pdf', url: '#' },
     ]
   }
 };
@@ -50,6 +50,13 @@ type PlanUnit = {
   description: string;
 };
 
+type Resource = {
+  id: number;
+  type: 'pdf' | 'link' | 'video';
+  title: string;
+  url: string;
+};
+
 
 export default function ClassManagementPage() {
   const params = useParams();
@@ -58,17 +65,17 @@ export default function ClassManagementPage() {
   
   const [classData, setClassData] = useState(mockClassesData[classId]);
 
-  // Add Unit Modal
+  // Plan State
+  const [plan, setPlan] = useState<PlanUnit[]>(classData?.plan || []);
   const [isAddUnitModalOpen, setIsAddUnitModalOpen] = useState(false);
-  const [newUnit, setNewUnit] = useState({
-      title: '',
-      description: '',
-      status: 'pendiente' as PlanUnit['status'],
-  });
-
-  // Edit Unit Modal
+  const [newUnit, setNewUnit] = useState({ title: '', description: '', status: 'pendiente' as PlanUnit['status'] });
   const [isEditUnitModalOpen, setIsEditUnitModalOpen] = useState(false);
   const [editingUnit, setEditingUnit] = useState<PlanUnit | null>(null);
+
+  // Resources State
+  const [resources, setResources] = useState<Resource[]>(classData?.resources || []);
+  const [isAddResourceModalOpen, setIsAddResourceModalOpen] = useState(false);
+  const [newResource, setNewResource] = useState({ title: '', type: 'pdf' as Resource['type'], url: '' });
 
   if (!classData) {
     return (
@@ -82,26 +89,23 @@ export default function ClassManagementPage() {
     );
   }
 
-  const { name, course, students, resources } = classData;
-  const [plan, setPlan] = useState<PlanUnit[]>(classData.plan);
+  const { name, course, students } = classData;
 
   const handleStatusChange = (unitNumber: number, newStatus: PlanUnit['status']) => {
     setPlan(plan.map(u => u.unit === unitNumber ? { ...u, status: newStatus } : u));
   };
   
   const handleAddUnit = () => {
-      if (!newUnit.title) return; // Basic validation
-
+      if (!newUnit.title) return;
       const newUnitData: PlanUnit = {
           unit: plan.length > 0 ? Math.max(...plan.map(u => u.unit)) + 1 : 1,
           title: newUnit.title,
           description: newUnit.description,
           status: newUnit.status,
       };
-
       setPlan([...plan, newUnitData]);
-      setNewUnit({ title: '', description: '', status: 'pendiente' }); // Reset form
-      setIsAddUnitModalOpen(false); // Close modal
+      setNewUnit({ title: '', description: '', status: 'pendiente' });
+      setIsAddUnitModalOpen(false);
   };
 
   const openEditModal = (unit: PlanUnit) => {
@@ -119,6 +123,28 @@ export default function ClassManagementPage() {
   const handleDeleteUnit = (unitNumber: number) => {
       setPlan(plan.filter(u => u.unit !== unitNumber));
   };
+
+  const handleAddResource = () => {
+      if (!newResource.title || (!newResource.url && newResource.type !== 'pdf')) return;
+      const newResourceData: Resource = {
+          id: resources.length > 0 ? Math.max(...resources.map(r => r.id)) + 1 : 1,
+          title: newResource.title,
+          type: newResource.type,
+          url: newResource.url,
+      };
+      setResources([...resources, newResourceData]);
+      setNewResource({ title: '', type: 'pdf', url: '' });
+      setIsAddResourceModalOpen(false);
+  };
+
+  const getResourceIcon = (type: Resource['type']) => {
+    switch (type) {
+        case 'pdf': return FileText;
+        case 'link': return LinkIcon;
+        case 'video': return LinkIcon;
+        default: return FileText;
+    }
+  }
 
 
   return (
@@ -257,7 +283,6 @@ export default function ClassManagementPage() {
                                     <CollapsibleTrigger asChild>
                                         <div className="cursor-pointer">
                                           <p className="font-semibold hover:underline">Unidad {unit.unit}: {unit.title}</p>
-                                          <p className="text-sm text-muted-foreground">{unit.description.substring(0, 50)}{unit.description.length > 50 ? '...' : ''}</p>
                                         </div>
                                     </CollapsibleTrigger>
                                 </div>
@@ -305,13 +330,8 @@ export default function ClassManagementPage() {
                             </div>
                             <CollapsibleContent className="px-4 pb-4">
                                 <div className="space-y-2 p-4 bg-secondary rounded-lg">
-                                  <Label htmlFor={`desc-${unit.unit}`} className="font-semibold">Descripción Detallada de la Unidad</Label>
-                                  <Textarea 
-                                      id={`desc-${unit.unit}`}
-                                      value={unit.description}
-                                      readOnly
-                                      className="h-24 bg-background cursor-default"
-                                  />
+                                  <Label htmlFor={`desc-${unit.unit}`} className="font-semibold">Descripción Detallada</Label>
+                                  <p className="text-sm text-muted-foreground">{unit.description || 'No hay descripción para esta unidad.'}</p>
                                 </div>
                             </CollapsibleContent>
                         </Collapsible>
@@ -319,7 +339,6 @@ export default function ClassManagementPage() {
                 </CardContent>
             </Card>
             
-            {/* Edit Unit Modal */}
             <Dialog open={isEditUnitModalOpen} onOpenChange={setIsEditUnitModalOpen}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
@@ -381,25 +400,101 @@ export default function ClassManagementPage() {
                         <CardTitle>Recursos de Aprendizaje</CardTitle>
                         <CardDescription>Material de apoyo, guías y enlaces para la clase.</CardDescription>
                     </div>
-                     <Button>
-                        <Upload className="mr-2 h-4 w-4" />
-                        Subir Recurso
-                    </Button>
+                     <Dialog open={isAddResourceModalOpen} onOpenChange={setIsAddResourceModalOpen}>
+                        <DialogTrigger asChild>
+                             <Button>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Subir Recurso
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>Subir Nuevo Recurso</DialogTitle>
+                                <DialogDescription>Complete el formulario para agregar un nuevo recurso.</DialogDescription>
+                            </DialogHeader>
+                             <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="resource-title" className="text-right">Título</Label>
+                                    <Input
+                                        id="resource-title"
+                                        value={newResource.title}
+                                        onChange={(e) => setNewResource({ ...newResource, title: e.target.value })}
+                                        className="col-span-3"
+                                        placeholder="Ej: Guía de Ejercicios"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                     <Label htmlFor="resource-type" className="text-right">Tipo</Label>
+                                     <Select
+                                        value={newResource.type}
+                                        onValueChange={(value: Resource['type']) => setNewResource({ ...newResource, type: value })}
+                                     >
+                                        <SelectTrigger className="col-span-3">
+                                            <SelectValue placeholder="Seleccionar Tipo" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="pdf">PDF</SelectItem>
+                                            <SelectItem value="link">Enlace</SelectItem>
+                                            <SelectItem value="video">Video</SelectItem>
+                                        </SelectContent>
+                                     </Select>
+                                </div>
+                                {newResource.type === 'link' || newResource.type === 'video' ? (
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="resource-url" className="text-right">URL</Label>
+                                        <Input
+                                            id="resource-url"
+                                            value={newResource.url}
+                                            onChange={(e) => setNewResource({ ...newResource, url: e.target.value })}
+                                            className="col-span-3"
+                                            placeholder="https://ejemplo.com/recurso"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="resource-file" className="text-right">Archivo</Label>
+                                        <Input
+                                            id="resource-file"
+                                            type="file"
+                                            className="col-span-3"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                  <Button variant="outline">Cancelar</Button>
+                                </DialogClose>
+                                <Button onClick={handleAddResource}>Guardar Recurso</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-3">
-                    {resources.map((resource: any) => {
-                        const Icon = resource.icon;
+                    {resources.map((resource) => {
+                        const Icon = getResourceIcon(resource.type);
+                        const isLink = resource.type === 'link' || resource.type === 'video';
+
                         return (
                             <div key={resource.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary">
                                 <div className="flex items-center gap-4">
                                     <Icon className="w-6 h-6 text-primary" />
                                     <p className="font-medium">{resource.title}</p>
                                 </div>
-                                <Button variant="outline" size="icon">
-                                    <Download className="h-4 w-4" />
-                                    <span className="sr-only">Descargar</span>
-                                </Button>
+                                {isLink ? (
+                                    <a href={resource.url} target="_blank" rel="noopener noreferrer">
+                                        <Button variant="outline" size="sm">
+                                            Abrir Enlace
+                                            <LinkIcon className="ml-2 h-4 w-4" />
+                                        </Button>
+                                    </a>
+                                ) : (
+                                    <Button variant="outline" size="icon">
+                                        <Download className="h-4 w-4" />
+                                        <span className="sr-only">Descargar</span>
+                                    </Button>
+                                )}
                             </div>
                         )
                     })}
@@ -411,5 +506,3 @@ export default function ClassManagementPage() {
     </div>
   );
 }
-
-    
