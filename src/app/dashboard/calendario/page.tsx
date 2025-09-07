@@ -2,25 +2,15 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { format, isSameDay, startOfDay } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/context/role-provider";
 import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
-import { DayContentProps, DayPicker } from "react-day-picker";
+import { DayContentProps } from "react-day-picker";
 import { DayContent } from "react-day-picker";
-
-
-// Datos de ejemplo mejorados para simular una base de datos de eventos.
-const MOCK_EVENTS = [
-    { id: 1, date: new Date("2024-09-10T11:30:00"), title: "Examen Trimestral de Matemáticas", type: "exam", audience: ["student", "teacher"], course: "6to B", subject: "Matemáticas", description: "Evaluación final del primer trimestre." },
-    { id: 2, date: new Date("2024-09-10T00:00:00"), title: "Día del Maestro", type: "holiday", audience: ["teacher", "parent"], description: "Asueto para el personal docente." },
-    { id: 3, date: new Date("2024-09-15T19:00:00"), title: "Reunión de Padres", type: "meeting", audience: ["parent", "teacher"], description: "Entrega de calificaciones y seguimiento académico." },
-    { id: 4, date: new Date("2024-09-25T23:59:00"), title: "Entrega Ensayo de Historia", type: "task", audience: ["student"], course: "6to B", subject: "Historia" },
-    { id: 5, date: new Date("2024-10-05T09:00:00"), title: "Feria de Ciencias", type: "event", audience: ["all"], description: "Presentación de proyectos de todos los cursos." },
-];
 
 const eventTypeConfig = {
     exam: { icon: BookOpen, color: "bg-red-500", label: "Examen" },
@@ -32,12 +22,24 @@ const eventTypeConfig = {
 
 type EventType = keyof typeof eventTypeConfig;
 
+// Se genera dinámicamente para el año actual para evitar discrepancias
+const generateMockEvents = () => {
+    const currentYear = new Date().getFullYear();
+    return [
+        { id: 1, date: new Date(`${currentYear}-09-10T11:30:00`), title: "Examen Trimestral de Matemáticas", type: "exam", audience: ["student", "teacher"], course: "6to B", subject: "Matemáticas", description: "Evaluación final del primer trimestre." },
+        { id: 2, date: new Date(`${currentYear}-09-10T00:00:00`), title: "Día del Maestro", type: "holiday", audience: ["teacher", "parent"], description: "Asueto para el personal docente." },
+        { id: 3, date: new Date(`${currentYear}-09-15T19:00:00`), title: "Reunión de Padres", type: "meeting", audience: ["parent", "teacher"], description: "Entrega de calificaciones y seguimiento académico." },
+        { id: 4, date: new Date(`${currentYear}-09-25T23:59:00`), title: "Entrega Ensayo de Historia", type: "task", audience: ["student"], course: "6to B", subject: "Historia" },
+        { id: 5, date: new Date(`${currentYear}-10-05T09:00:00`), title: "Feria de Ciencias", type: "event", audience: ["all"], description: "Presentación de proyectos de todos los cursos." },
+    ];
+};
+
 export default function CalendarPage() {
   const { role } = useRole();
   const [date, setDate] = useState<Date | undefined>(undefined);
-  
+  const MOCK_EVENTS = useMemo(() => generateMockEvents(), []);
+
   useEffect(() => {
-    // Set date on client side to avoid hydration errors
     setDate(new Date());
   }, []);
 
@@ -45,7 +47,7 @@ export default function CalendarPage() {
     return MOCK_EVENTS.filter(event => 
       event.audience.includes(role) || event.audience.includes("all")
     );
-  }, [role]);
+  }, [role, MOCK_EVENTS]);
 
   const eventsForSelectedDay = useMemo(() => {
     if (!date) return [];
@@ -102,12 +104,6 @@ export default function CalendarPage() {
                 onSelect={handleDateSelect}
                 className="p-4"
                 locale={es}
-                modifiers={{
-                    hasEvent: filteredEvents.map(event => event.date)
-                }}
-                modifiersClassNames={{
-                    hasEvent: 'bg-accent/30 dark:bg-accent/50 rounded-full'
-                }}
                 components={{
                   DayContent: CustomDay,
                 }}
