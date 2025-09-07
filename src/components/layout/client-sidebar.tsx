@@ -11,6 +11,7 @@ import {
   LogOut,
   MessageCircle,
   Users,
+  Megaphone,
 } from "lucide-react";
 import Image from "next/image";
 import { useRole } from "@/context/role-provider";
@@ -28,7 +29,7 @@ const studentNav = [
   { name: "Panel", href: "/dashboard", icon: Home },
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
-  { name: "Comunicados", href: "/dashboard/mensajes", icon: MessageCircle },
+  { name: "Comunicados", href: "/dashboard/comunicados", icon: Megaphone },
 ];
 
 const teacherNav = [
@@ -36,7 +37,7 @@ const teacherNav = [
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Asistencia", href: "/dashboard/asistencia", icon: Users },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
-  { name: "Comunicados", href: "/dashboard/mensajes", icon: MessageCircle },
+  { name: "Comunicados", href: "/dashboard/comunicados", icon: Megaphone },
   { name: "Informes", href: "/dashboard/informe-rendimiento", icon: Book },
 ];
 
@@ -45,7 +46,7 @@ const parentNav = [
   { name: "Calificaciones", href: "/dashboard/calificaciones", icon: ClipboardCheck },
   { name: "Asistencia", href: "/dashboard/asistencia", icon: Users },
   { name: "Calendario", href: "/dashboard/calendario", icon: Calendar },
-  { name: "Comunicados", href: "/dashboard/mensajes", icon: MessageCircle },
+  { name: "Comunicados", href: "/dashboard/comunicados", icon: Megaphone },
   { name: "Informes", href: "/dashboard/informe-rendimiento", icon: Book },
 ];
 
@@ -74,7 +75,7 @@ export default function AppSidebar() {
             <SidebarMenuItem key={item.name}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.name}
                   asChild
                 >
