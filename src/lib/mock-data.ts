@@ -36,13 +36,25 @@ export const MOCK_CLASSES_WITH_STUDENTS = [
   { id: 'quimica-4c', name: "Química", course: "4to 'C' de Secundaria", students: ALL_STUDENTS.slice(2, 7) },
 ];
 
+const generateDimensionGrades = (baseScore = 75) => {
+    const scoreVariation = Math.floor(Math.random() * 20) - 10; // -10 to +10
+    const finalScore = Math.max(40, Math.min(95, baseScore + scoreVariation));
 
-const generateDimensionGrades = () => {
-    const ser = Math.floor(Math.random() * 3) + 8; // 8-10
-    const saber = Math.floor(Math.random() * 11) + 25; // 25-35
-    const hacer = Math.floor(Math.random() * 11) + 25; // 25-35
-    const decidir = Math.floor(Math.random() * 3) + 8; // 8-10
-    const autoevaluacion = Math.floor(Math.random() * 3) + 8; // 8-10
+    let remainingScore = finalScore;
+    
+    const saber = Math.min(35, Math.round(remainingScore * 0.45));
+    remainingScore -= saber;
+
+    const hacer = Math.min(35, Math.round(remainingScore * 0.55));
+    remainingScore -= hacer;
+
+    const ser = Math.min(10, Math.round(remainingScore * 0.33));
+    remainingScore -= ser;
+    
+    const decidir = Math.min(10, Math.round(remainingScore * 0.5));
+    remainingScore -= decidir;
+
+    const autoevaluacion = Math.min(10, remainingScore);
 
     return {
         ser: { grade: ser, max: 10, comment: "Demuestra responsabilidad y respeto." },
@@ -55,33 +67,22 @@ const generateDimensionGrades = () => {
 
 
 const generateGradesData = () => {
-    const data: Record<string, Record<string, any>> = {};
-    const studentNames = ["Ricardo Alexander Siles Rivero"]; // Simulating for one student for parent/student view
+    const data: any = { student: {} };
 
     for (let i = 1; i <= 3; i++) {
-        data[i.toString()] = subjects.reduce((acc, subject) => {
+        const trimester = i.toString();
+        data.student[trimester] = {};
+        subjects.forEach(subject => {
             const breakdown = generateDimensionGrades();
             const finalGrade = breakdown.ser.grade + breakdown.saber.grade + breakdown.hacer.grade + breakdown.decidir.grade + breakdown.autoevaluacion.grade;
-
-            // Introduce slight variation per trimester for realism
-            const variation = Math.floor(Math.random() * 5) - 2; // -2 to +2
-            const adjustedFinal = Math.max(0, Math.min(100, finalGrade + variation * (i-1) ));
-
-            acc[subject] = {
-                final: adjustedFinal,
-                 breakdown
+            
+            data.student[trimester][subject] = {
+                final: finalGrade,
+                breakdown,
             };
-            return acc;
-        }, {} as Record<string, any>);
+        });
     }
-    
-    // Structure for student/parent view (single student)
-    const studentData: Record<string, any> = {};
-    for (let i = 1; i <= 3; i++) {
-        studentData[i.toString()] = data[i.toString()];
-    }
-
-    return { student: studentData };
+    return data;
 };
 
 
