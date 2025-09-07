@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,16 +38,7 @@ export default function AppHeader() {
       <div className="md:hidden">
         <SidebarTrigger />
       </div>
-      <div className="flex-1">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Buscar en la plataforma..."
-            className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/3"
-          />
-        </div>
-      </div>
+      <div className="flex-1" />
       <div className="flex items-center gap-2 md:gap-4">
         <Select value={role} onValueChange={(value) => setRole(value as Role)}>
           <SelectTrigger className="w-[140px] md:w-[180px]">
