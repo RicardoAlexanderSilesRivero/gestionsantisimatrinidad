@@ -1,15 +1,15 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/context/role-provider";
 import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { Badge } from "@/components/ui/badge";
+import { Calendar, CalendarProps } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
+import { DayContent, DayContentProps } from "react-day-picker";
 
 // Datos de ejemplo mejorados para simular una base de datos de eventos.
 const MOCK_EVENTS = [
@@ -55,6 +55,23 @@ export default function CalendarPage() {
     setTimeout(() => setIsLoading(false), 300);
   }
 
+  const CustomDay = (props: DayContentProps) => {
+    const dayEvents = filteredEvents.filter(event => isSameDay(new Date(event.date), props.date));
+    return (
+        <div className="relative">
+            <DayContent {...props} />
+            {dayEvents.length > 0 && (
+                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex space-x-1">
+                {dayEvents.slice(0, 3).map(event => {
+                     const config = eventTypeConfig[event.type as EventType];
+                     return <div key={event.id} className={`h-1.5 w-1.5 rounded-full ${config.color}`}></div>
+                })}
+                </div>
+            )}
+        </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
        <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
@@ -91,22 +108,7 @@ export default function CalendarPage() {
                     }
                 }}
                 components={{
-                    Day: ({ date, ...props }) => {
-                        const dayEvents = filteredEvents.filter(event => isSameDay(new Date(event.date), date));
-                        return (
-                            <div className="relative">
-                                <props.children />
-                                {dayEvents.length > 0 && (
-                                    <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex space-x-1">
-                                    {dayEvents.slice(0, 3).map(event => {
-                                         const config = eventTypeConfig[event.type as EventType];
-                                         return <div key={event.id} className={`h-1.5 w-1.5 rounded-full ${config.color}`}></div>
-                                    })}
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    }
+                  DayContent: CustomDay,
                 }}
             />
           </div>
@@ -157,3 +159,4 @@ export default function CalendarPage() {
     </div>
   );
 }
+
