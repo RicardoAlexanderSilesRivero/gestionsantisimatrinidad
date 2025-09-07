@@ -6,11 +6,10 @@ import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/context/role-provider";
-import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle, Filter } from "lucide-react";
+import { Loader2, Calendar as CalendarIcon, Clock, Users, BookOpen, PlusCircle } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
-import { DayContentProps } from "react-day-picker";
-import { DayContent } from "react-day-picker";
+import { DayContentProps, DayContent } from "react-day-picker";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const eventTypeConfig = {
@@ -113,9 +112,9 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <Card className="shadow-md">
-        <div className="grid grid-cols-1 lg:grid-cols-3">
-          <div className="lg:col-span-2 lg:border-r">
+      <Card className="shadow-md max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-3 border-r">
             {date ? (
              <Calendar
                 mode="single"
@@ -133,7 +132,7 @@ export default function CalendarPage() {
                 </div>
             )}
           </div>
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-2">
             <CardHeader>
                 <CardTitle className="capitalize">
                   {date ? format(date, "eeee, d 'de' MMMM", { locale: es }) : "Seleccione una fecha"}
