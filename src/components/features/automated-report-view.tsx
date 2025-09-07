@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Loader2, FileText, Download, Award, TrendingUp, TrendingDown } from "lucide-react";
 import { Button } from "../ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 // --- Mock Data Generation ---
 const subjects = [
@@ -59,6 +60,30 @@ const getSubjectPerformanceMessage = (subject: string, grade: number): string | 
     }
     // No message for grades between 51 and 74 to keep the report concise
     return null; 
+};
+
+// Component to render the report with bold tags
+const FormattedReport = ({ text }: { text: string }) => {
+    return (
+        <div className="space-y-4">
+            {text.split('\n\n').map((paragraph, pIndex) => (
+                <p key={pIndex}>
+                    {paragraph.split(/(\*\*.*?\*\*)/).map((part, i) => {
+                        if (part.startsWith('**') && part.endsWith('**')) {
+                            const grade = parseInt(part.replace(/\*\*/g, ''), 10);
+                            let colorClass = "";
+                            if (!isNaN(grade)) {
+                                if (grade >= 75) colorClass = "text-green-500";
+                                else if (grade < 51) colorClass = "text-red-500";
+                            }
+                            return <strong key={i} className={cn("font-bold", colorClass)}>{part.replace(/\*\*/g, '')}</strong>;
+                        }
+                        return <span key={i}>{part}</span>;
+                    })}
+                </p>
+            ))}
+        </div>
+    );
 };
 
 
@@ -170,9 +195,7 @@ export default function AutomatedReportView() {
                              <div className="prose prose-sm max-w-none dark:prose-invert">
                                  <div className="flex items-start gap-4">
                                     <FileText className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
-                                    <pre className="whitespace-pre-wrap font-sans text-sm m-0 p-0 bg-transparent border-0">
-                                        {fullReport}
-                                    </pre>
+                                    <FormattedReport text={fullReport} />
                                  </div>
                             </div>
                         </div>
