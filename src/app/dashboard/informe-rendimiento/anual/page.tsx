@@ -88,11 +88,11 @@ export default function AnnualReportPage() {
         report += `**Nombre del Estudiante:** ${studentName}\n`;
         report += `**Curso:** ${course}\n`;
         report += `**Promedio General Anual:** ${overallAverage}\n\n`;
-        report += `**Resumen Anual de Rendimiento**\nLe extendemos el presente con el propósito de entregarle un análisis exhaustivo de su desempeño académico a lo largo de este ciclo escolar. Este documento ha sido elaborado para ofrecerle una visión completa de su progreso, destacando sus logros y señalando áreas clave de oportunidad para su futuro desarrollo educativo. La información aquí contenida es el resultado de un año de esfuerzo, dedicación y crecimiento.\n\n`;
-        report += `**Desempeño por Asignatura**\nA continuación, se presenta un análisis pormenorizado de los resultados obtenidos en cada una de sus asignaturas, con base en el promedio final anual.\n\n`;
+        report += `**Resumen Anual de Rendimiento**\n\nLe extendemos el presente con el propósito de entregarle un análisis exhaustivo de su desempeño académico a lo largo de este ciclo escolar. Este documento ha sido elaborado para ofrecerle una visión completa de su progreso, destacando sus logros y señalando áreas clave de oportunidad para su futuro desarrollo educativo. La información aquí contenida es el resultado de un año de esfuerzo, dedicación y crecimiento.\n\n`;
+        report += `**Desempeño por Asignatura**\n\nA continuación, se presenta un análisis pormenorizado de los resultados obtenidos en cada una de sus asignaturas, con base en el promedio final anual.\n\n`;
 
         if (outstandingSubjects.length > 0) {
-            report += `**Áreas de Desempeño Sobresaliente y Destacado**\n`;
+            report += `**Áreas de Desempeño Sobresaliente y Destacado**\n\n`;
             outstandingSubjects.forEach(([subject, grade]) => {
                  if (grade >= 85) {
                     report += `**${subject}**: Con un promedio final de **${grade}**, usted ha demostrado un dominio sobresaliente y un profundo conocimiento de los conceptos. Su consistencia a lo largo de los trimestres en esta asignatura es un testimonio de su disciplina académica y su compromiso con la excelencia. Este rendimiento es un ejemplo para sus compañeros.\n\n`;
@@ -103,7 +103,7 @@ export default function AnnualReportPage() {
         }
         
         if (improvementSubjects.length > 0) {
-            report += `**Áreas de Oportunidad y Mejora**\n`;
+            report += `**Áreas de Oportunidad y Mejora**\n\n`;
             improvementSubjects.forEach(([subject, grade]) => {
                 if (grade >= 51) {
                     report += `**${subject}**: El promedio final en esta asignatura es de **${grade}**. Este resultado es satisfactorio, pero indica que existe un espacio significativo para fortalecer su comprensión de los fundamentos. Le recomendamos repasar los temas clave durante el receso escolar para asegurar una base sólida para el próximo año.\n\n`;
@@ -114,7 +114,7 @@ export default function AnnualReportPage() {
         }
 
         if (bestSubject[0]) {
-            report += `**Conclusiones y Proyecciones Futuras**\nEl cierre de este ciclo académico es el momento perfecto para reflexionar sobre su trayectoria y establecer nuevas metas. Los logros obtenidos en **${bestSubject[0]}** demuestran claramente su capacidad para alcanzar la excelencia. Le animamos a aplicar las mismas estrategias de estudio, perseverancia y dedicación en todas sus asignaturas.\n\n`;
+            report += `**Conclusiones y Proyecciones Futuras**\n\nEl cierre de este ciclo académico es el momento perfecto para reflexionar sobre su trayectoria y establecer nuevas metas. Los logros obtenidos en **${bestSubject[0]}** demuestran claramente su capacidad para alcanzar la excelencia. Le animamos a aplicar las mismas estrategias de estudio, perseverancia y dedicación en todas sus asignaturas.\n\n`;
         }
         report += `Le invitamos a ver este informe como una hoja de ruta para su crecimiento. La educación es un proceso continuo, y cada año le brinda la oportunidad de superar desafíos y descubrir nuevas fortalezas. Estamos seguros de que, con el compromiso necesario, el próximo año escolar traerá consigo aún más éxitos.\n\n`;
         report += `Atentamente,\nDirección Académica del Colegio Santísima Trinidad`;
@@ -136,39 +136,51 @@ export default function AnnualReportPage() {
 
         const doc = new jsPDF();
         const primaryColor = "#3CB371";
+        const margin = 14;
+        const pageWidth = doc.internal.pageSize.getWidth();
+        let currentY = 0;
+
 
         // Logo and Header
         const img = new Image();
         img.src = '/logo.png';
         img.onload = () => {
-            doc.addImage(img, 'PNG', 14, 15, 20, 20);
+            doc.addImage(img, 'PNG', margin, 15, 20, 20);
             doc.setFontSize(20);
             doc.setFont("helvetica", "bold");
             doc.setTextColor(primaryColor);
-            doc.text("INFORME DE RENDIMIENTO ANUAL", doc.internal.pageSize.getWidth() / 2, 30, { align: "center" });
+            doc.text("INFORME DE RENDIMIENTO ANUAL", pageWidth / 2, 30, { align: "center" });
 
             // Sub-header
             doc.setFontSize(10);
             doc.setFont("helvetica", "normal");
             doc.setTextColor("#000000");
-            const headerY = 50;
-            doc.text("Estudiante:", 14, headerY);
-            doc.text("Ricardo Siles", 40, headerY);
-            doc.text("Curso:", 120, headerY);
-            doc.text("6to 'B' de Secundaria", 140, headerY);
-            doc.text("Fecha:", 14, headerY + 7);
-            doc.text(new Date().toLocaleDateString('es-ES'), 40, headerY + 7);
-            doc.text("Gestión:", 120, headerY + 7);
-            doc.text(new Date().getFullYear().toString(), 140, headerY + 7);
+            currentY = 50;
+            doc.text("Estudiante:", margin, currentY);
+            doc.text("Ricardo Siles", 40, currentY);
+            doc.text("Curso:", 120, currentY);
+            doc.text("6to 'B' de Secundaria", 140, currentY);
+            currentY += 7;
+            doc.text("Fecha:", margin, currentY);
+            doc.text(new Date().toLocaleDateString('es-ES'), 40, currentY);
+            doc.text("Gestión:", 120, currentY);
+            doc.text(new Date().getFullYear().toString(), 140, currentY);
+            currentY += 7;
             doc.setLineWidth(0.5);
             doc.setDrawColor(primaryColor);
-            doc.line(14, headerY + 14, doc.internal.pageSize.getWidth() - 14, headerY + 14);
+            doc.line(margin, currentY, pageWidth - margin, currentY);
+            currentY += 10;
 
             // Report Body
             doc.setFontSize(11);
-            const reportTextForPdf = annualData.reportText.replace(/\*\*/g, ""); // Remove markdown for PDF
-            const splitText = doc.splitTextToSize(reportTextForPdf, 180);
-            doc.text(splitText, 14, headerY + 25);
+            const reportTextForPdf = annualData.reportText.replace(/\*\*/g, "");
+            const paragraphs = reportTextForPdf.split('\n\n');
+            
+            paragraphs.forEach(paragraph => {
+                const lines = doc.splitTextToSize(paragraph, pageWidth - margin * 2);
+                doc.text(lines, margin, currentY);
+                currentY += (lines.length * 5) + 5; // Adjust spacing between paragraphs
+            });
             
             // Generate Table Data
             const annualAverages: Record<string, number> = {};
@@ -200,9 +212,12 @@ export default function AnnualReportPage() {
                 styles: { cellPadding: 2.5, fontSize: 9 },
                 didParseCell: function (data) {
                     if (data.section === 'body' && data.column.index >= 1) {
-                         const grade = parseInt(data.cell.text[0], 10);
-                         if (!isNaN(grade) && grade < 70) {
-                             data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                         const gradeText = data.cell.text[0];
+                         if(gradeText) {
+                            const grade = parseInt(gradeText, 10);
+                            if (!isNaN(grade) && grade < 70) {
+                                data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                            }
                          }
                     }
                 }
@@ -295,3 +310,5 @@ export default function AnnualReportPage() {
         </div>
     );
 }
+
+    
