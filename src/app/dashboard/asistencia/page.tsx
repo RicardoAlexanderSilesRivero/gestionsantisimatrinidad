@@ -28,10 +28,13 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, CheckCircle, XCircle, Clock, UserCheck, BookOpen, Users } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle, XCircle, Clock, UserCheck, BookOpen, Users, ChevronDown } from "lucide-react";
 import { InfoCard } from "@/components/info-card";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const MOCK_ABSENCES = [
   { date: "2024-08-12", subject: "Todas", status: "unjustified", trimester: "3", description: "Ausencia de día completo." },
@@ -48,6 +51,16 @@ const MOCK_STUDENTS_6B = [
     { id: "004", name: "Valeria Rojas" },
     { id: "005", name: "Mateo Quispe" },
 ];
+
+type AttendanceStatus = "presente" | "ausente" | "tarde";
+type StudentAttendance = {
+    [studentId: string]: {
+        status: AttendanceStatus;
+        justification?: string;
+        isJustified?: boolean;
+    };
+};
+
 
 const ParentStudentView = () => {
     const [selectedTrimester, setSelectedTrimester] = useState("3");
@@ -132,6 +145,33 @@ const ParentStudentView = () => {
 const TeacherView = () => {
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
     const [selectedCourse, setSelectedCourse] = useState("6B");
+    const [attendance, setAttendance] = useState<StudentAttendance>(() => {
+        const initialState: StudentAttendance = {};
+        MOCK_STUDENTS_6B.forEach(student => {
+            initialState[student.id] = { status: "presente" };
+        });
+        return initialState;
+    });
+
+    const handleAttendanceChange = (studentId: string, status: AttendanceStatus) => {
+        setAttendance(prev => ({
+            ...prev,
+            [studentId]: {
+                ...prev[studentId],
+                status: status,
+            }
+        }));
+    };
+    
+    const handleJustificationChange = (studentId: string, value: string | boolean, field: 'justification' | 'isJustified') => {
+         setAttendance(prev => ({
+            ...prev,
+            [studentId]: {
+                ...prev[studentId],
+                [field]: value
+            }
+        }));
+    }
     
     return (
         <div className="space-y-6">
@@ -193,26 +233,64 @@ const TeacherView = () => {
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {MOCK_STUDENTS_6B.map((student) => (
-                                            <TableRow key={student.id}>
-                                                <TableCell className="font-medium">{student.name}</TableCell>
-                                                <TableCell>
-                                                     <RadioGroup defaultValue={`presente-${student.id}`} name={`asistencia-${student.id}`} className="flex justify-center">
-                                                        <RadioGroupItem value={`presente-${student.id}`} id={`presente-${student.id}`} />
-                                                     </RadioGroup>
-                                                </TableCell>
-                                                <TableCell>
-                                                     <RadioGroup name={`asistencia-${student.id}`} className="flex justify-center">
-                                                        <RadioGroupItem value={`ausente-${student.id}`} id={`ausente-${student.id}`} />
-                                                     </RadioGroup>
-                                                </TableCell>
-                                                <TableCell>
-                                                     <RadioGroup name={`asistencia-${student.id}`} className="flex justify-center">
-                                                        <RadioGroupItem value={`tarde-${student.id}`} id={`tarde-${student.id}`} />
-                                                     </RadioGroup>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
+                                        {MOCK_STUDENTS_6B.map((student) => {
+                                            const studentAttendance = attendance[student.id];
+                                            const showJustification = studentAttendance?.status === 'ausente' || studentAttendance?.status === 'tarde';
+                                            return (
+                                                <Collapsible asChild key={student.id} open={showJustification}>
+                                                    <>
+                                                        <TableRow>
+                                                            <TableCell className="font-medium">{student.name}</TableCell>
+                                                            <RadioGroup 
+                                                                value={studentAttendance?.status} 
+                                                                onValueChange={(value) => handleAttendanceChange(student.id, value as AttendanceStatus)}
+                                                                className="contents"
+                                                            >
+                                                                <TableCell className="text-center">
+                                                                    <RadioGroupItem value="presente" id={`presente-${student.id}`} />
+                                                                </TableCell>
+                                                                <TableCell className="text-center">
+                                                                    <RadioGroupItem value="ausente" id={`ausente-${student.id}`} />
+                                                                </TableCell>
+                                                                <TableCell className="text-center">
+                                                                    <RadioGroupItem value="tarde" id={`tarde-${student.id}`} />
+                                                                </TableCell>
+                                                            </RadioGroup>
+                                                        </TableRow>
+                                                        <CollapsibleContent asChild>
+                                                            <tr className="bg-muted/50">
+                                                                <td colSpan={4} className="p-0">
+                                                                    <div className="p-4 space-y-3">
+                                                                        <Label htmlFor={`justificacion-${student.id}`} className="font-semibold">
+                                                                            Justificación para {studentAttendance?.status === 'ausente' ? 'Ausencia' : 'Retraso'}
+                                                                        </Label>
+                                                                        <Textarea 
+                                                                            id={`justificacion-${student.id}`}
+                                                                            placeholder={`Escriba el motivo de la ${studentAttendance?.status === 'ausente' ? 'ausencia' : 'llegada tarde'}...`}
+                                                                            value={studentAttendance?.justification || ''}
+                                                                            onChange={(e) => handleJustificationChange(student.id, e.target.value, 'justification')}
+                                                                        />
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <Checkbox 
+                                                                                id={`justificada-${student.id}`}
+                                                                                checked={studentAttendance?.isJustified || false}
+                                                                                onCheckedChange={(checked) => handleJustificationChange(student.id, !!checked, 'isJustified')}
+                                                                            />
+                                                                            <label
+                                                                                htmlFor={`justificada-${student.id}`}
+                                                                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                                                            >
+                                                                                Marcar como Justificada
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </CollapsibleContent>
+                                                    </>
+                                                </Collapsible>
+                                            )
+                                        })}
                                     </TableBody>
                                 </Table>
                                  <div className="flex justify-end mt-6">
