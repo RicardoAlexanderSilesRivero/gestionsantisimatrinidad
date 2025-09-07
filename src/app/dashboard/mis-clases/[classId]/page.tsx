@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 
 const mockClassesData: Record<string, any> = {
   'fisica-6b': {
@@ -54,6 +56,12 @@ export default function ClassManagementPage() {
   const classId = params.classId as string;
   
   const [classData, setClassData] = useState(mockClassesData[classId]);
+  const [isAddUnitModalOpen, setIsAddUnitModalOpen] = useState(false);
+  const [newUnit, setNewUnit] = useState({
+      title: '',
+      description: '',
+      status: 'pendiente' as PlanUnit['status'],
+  });
 
   if (!classData) {
     return (
@@ -78,6 +86,21 @@ export default function ClassManagementPage() {
     // This would ideally be debounced in a real app
     setPlan(plan.map(u => u.unit === unitNumber ? { ...u, description: newDescription } : u));
   };
+  
+  const handleAddUnit = () => {
+      if (!newUnit.title) return; // Basic validation
+
+      const newUnitData: PlanUnit = {
+          unit: plan.length + 1,
+          title: newUnit.title,
+          description: newUnit.description,
+          status: newUnit.status,
+      };
+
+      setPlan([...plan, newUnitData]);
+      setNewUnit({ title: '', description: '', status: 'pendiente' }); // Reset form
+      setIsAddUnitModalOpen(false); // Close modal
+  };
 
 
   return (
@@ -94,7 +117,7 @@ export default function ClassManagementPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="students" className="w-full">
+      <Tabs defaultValue="plan" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="students">Estudiantes</TabsTrigger>
           <TabsTrigger value="plan">Plan de Estudios</TabsTrigger>
@@ -146,10 +169,66 @@ export default function ClassManagementPage() {
                         <CardTitle>Plan de Estudios</CardTitle>
                         <CardDescription>Progreso de las unidades temáticas de la materia.</CardDescription>
                     </div>
-                    <Button>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Agregar Unidad
-                    </Button>
+                     <Dialog open={isAddUnitModalOpen} onOpenChange={setIsAddUnitModalOpen}>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Agregar Unidad
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>Agregar Nueva Unidad</DialogTitle>
+                                <DialogDescription>
+                                    Complete los detalles de la nueva unidad para agregarla al plan de estudios.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="unit-title" className="text-right">Título</Label>
+                                    <Input
+                                        id="unit-title"
+                                        value={newUnit.title}
+                                        onChange={(e) => setNewUnit({ ...newUnit, title: e.target.value })}
+                                        className="col-span-3"
+                                        placeholder="Ej. Unidad 5: Termodinámica"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-4 items-start gap-4">
+                                    <Label htmlFor="unit-description" className="text-right pt-2">Descripción</Label>
+                                    <Textarea
+                                        id="unit-description"
+                                        value={newUnit.description}
+                                        onChange={(e) => setNewUnit({ ...newUnit, description: e.target.value })}
+                                        className="col-span-3"
+                                        placeholder="Agregue una breve descripción de la unidad..."
+                                    />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                     <Label htmlFor="unit-status" className="text-right">Estado</Label>
+                                     <Select
+                                        value={newUnit.status}
+                                        onValueChange={(value: PlanUnit['status']) => setNewUnit({ ...newUnit, status: value })}
+                                     >
+                                        <SelectTrigger className="col-span-3">
+                                            <SelectValue placeholder="Seleccionar Estado" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="pendiente">Pendiente</SelectItem>
+                                            <SelectItem value="en_progreso">En Progreso</SelectItem>
+                                            <SelectItem value="completado">Completado</SelectItem>
+                                        </SelectContent>
+                                     </Select>
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                  <Button variant="outline">Cancelar</Button>
+                                </DialogClose>
+                                <Button onClick={handleAddUnit}>Guardar Unidad</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </CardHeader>
                 <CardContent className="space-y-2">
                      {plan.map((unit: PlanUnit) => (
@@ -235,3 +314,5 @@ export default function ClassManagementPage() {
     </div>
   );
 }
+
+    
