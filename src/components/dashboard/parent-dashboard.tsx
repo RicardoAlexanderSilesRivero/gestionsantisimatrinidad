@@ -1,22 +1,21 @@
-import { ClipboardCheck, CalendarClock, UserCheck, Bell, CheckCircle, XCircle } from "lucide-react";
+import { ClipboardCheck, CalendarClock, UserCheck, Bell, MessageSquare, ArrowRight } from "lucide-react";
 import { InfoCard } from "@/components/info-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { Button } from "../ui/button";
 
-const childsGrades = [
-    { subject: "Matemáticas", grade: 9.5 },
-    { subject: "Historia", grade: 8.0 },
-    { subject: "Ciencias", grade: 9.2 },
-    { subject: "Literatura", grade: 8.8 },
+const upcomingEvents = [
+    { title: "Examen Trimestral", subject: "Matemáticas", date: "En 2 días", type: "exam" },
+    { title: "Reunión de Padres", subject: "Institucional", date: "En 1 semana", type: "meeting" },
+    { title: "Feria de Ciencias", subject: "Institucional", date: "En 10 días", type: "event" },
 ];
 
-const attendance = [
-    { date: "2024-10-21", status: "Presente" },
-    { date: "2024-10-20", status: "Presente" },
-    { date: "2024-10-19", status: "Ausente (Justificada)" },
-    { date: "2024-10-18", status: "Presente" },
-];
+const newAnnouncements = [
+    { channel: "Santísima Trinidad", message: "Recordatorio: Reunión general de padres el próximo viernes.", unread: 1, id: "institucional" },
+    { channel: "Matemáticas", message: "Notas del último examen ya disponibles en la plataforma.", unread: 1, id: "matematicas" },
+]
 
 export default function ParentDashboard() {
   return (
@@ -26,63 +25,66 @@ export default function ParentDashboard() {
         <p className="text-muted-foreground">Bienvenida, Maria. Resumen del progreso de Alex Gómez.</p>
        </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <InfoCard title="Promedio General" value="8.9" icon={ClipboardCheck} details="Rendimiento del período actual" />
-        <InfoCard title="Próximo Examen" value="25 Oct" icon={CalendarClock} details="Matemáticas Avanzadas" />
-        <InfoCard title="Asistencia General" value="98%" icon={UserCheck} details="2 ausencias justificadas" />
-        <InfoCard title="Anuncios Nuevos" value="2" icon={Bell} details="Reunión de padres próxima" />
+        <InfoCard title="Promedio de Alex" value="88" icon={ClipboardCheck} details="Rendimiento del período actual" />
+        <InfoCard title="Próximo Evento" value="Examen" icon={CalendarClock} details="Matemáticas, en 2 días" />
+        <InfoCard title="Asistencia" value="98%" icon={UserCheck} details="2 ausencias justificadas" />
+        <InfoCard title="Comunicados Nuevos" value="2" icon={Bell} details="En 2 canales" />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle>Calificaciones Recientes de Alex</CardTitle>
-            <CardDescription>Resumen de las últimas notas.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Asignatura</TableHead>
-                  <TableHead className="text-right">Nota</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {childsGrades.map((grade) => (
-                  <TableRow key={grade.subject}>
-                    <TableCell className="font-medium">{grade.subject}</TableCell>
-                    <TableCell className="text-right font-bold text-lg text-primary">{grade.grade.toFixed(1)}</TableCell>
-                  </TableRow>
+            <CardHeader>
+                <CardTitle>Comunicados Importantes</CardTitle>
+                <CardDescription>Manténgase informada sobre el colegio y las clases de Alex.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {newAnnouncements.map((item) => (
+                    <Link href={`/dashboard/comunicados/${item.id}`} key={item.id}>
+                        <div className="flex items-center gap-4 p-3 bg-secondary rounded-lg hover:bg-muted/80 transition-colors">
+                            <div className="flex-1">
+                                <div className="flex justify-between items-center">
+                                    <p className="font-semibold">{item.channel}</p>
+                                    <Badge variant="default">{item.unread} Nuevo{item.unread > 1 && 's'}</Badge>
+                                </div>
+                                <p className="text-sm text-muted-foreground truncate">{item.message}</p>
+                            </div>
+                            <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                    </Link>
                 ))}
-              </TableBody>
-            </Table>
-          </CardContent>
+                <Link href="/dashboard/comunicados" className="w-full">
+                    <Button variant="outline" className="w-full mt-4">Ver todos los comunicados</Button>
+                </Link>
+            </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Registro de Asistencia</CardTitle>
-            <CardDescription>Últimos registros de asistencia de Alex.</CardDescription>
+            <CardTitle>Calendario Académico</CardTitle>
+            <CardDescription>Próximos eventos relevantes para usted y Alex.</CardDescription>
           </CardHeader>
           <CardContent>
              <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead className="text-right">Estado</TableHead>
+                  <TableHead>Evento</TableHead>
+                  <TableHead>Asignatura</TableHead>
+                  <TableHead className="text-right">Fecha</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {attendance.map((att) => (
-                  <TableRow key={att.date}>
-                    <TableCell>{att.date}</TableCell>
+                {upcomingEvents.map((event) => (
+                  <TableRow key={event.title}>
+                    <TableCell className="font-medium">{event.title}</TableCell>
+                    <TableCell>{event.subject}</TableCell>
                     <TableCell className="text-right">
-                       <span className={`flex items-center justify-end gap-2 ${att.status === 'Presente' ? 'text-green-600' : 'text-orange-500'}`}>
-                         {att.status === 'Presente' ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4"/>}
-                         {att.status}
-                       </span>
+                      <Badge variant={event.type === 'meeting' ? 'default' : 'outline'}>{event.date}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
+             <Link href="/dashboard/calendario" className="w-full">
+                <Button variant="outline" className="w-full mt-4">Ver calendario completo</Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
