@@ -124,23 +124,25 @@ export default function CalendarPage() {
           </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <Card className="lg:col-span-2">
-           <CardContent className="p-2 sm:p-4">
-              <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={handleDateSelect}
-                  className="p-0"
-                  locale={es}
-                  components={{
-                    DayContent: CustomDay,
-                  }}
-              />
-           </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <div className="md:col-span-2 flex justify-center">
+            <Card className="inline-block">
+              <CardContent className="p-0">
+                  <Calendar
+                      mode="single"
+                      selected={date}
+                      onSelect={handleDateSelect}
+                      className="p-4"
+                      locale={es}
+                      components={{
+                        DayContent: CustomDay,
+                      }}
+                  />
+              </CardContent>
+            </Card>
+        </div>
 
-        <Card>
+        <Card className="md:col-span-1">
           <CardHeader>
             <CardTitle className="text-xl font-semibold capitalize">
                 {format(date, "eeee, d 'de' MMMM", { locale: es })}
