@@ -89,18 +89,11 @@ export default function GradesView() {
     return () => clearTimeout(timeoutId);
   }, []);
 
-  if (!gradesData) {
-      return (
-          <div className="flex items-center justify-center h-[calc(100vh-10rem)]">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          </div>
-      );
-  }
-
-  const currentData = gradesData.student;
+  const currentData = gradesData?.student;
   const lastActiveTrimester = parseInt(selectedTrimester);
 
   const getHistoricGrades = (subject: string) => {
+    if (!currentData) return [];
     const history = [];
     for (let i = 1; i <= 3; i++) {
         const trimester = i.toString() as keyof typeof currentData;
@@ -114,15 +107,15 @@ export default function GradesView() {
   const historicGrades = selectedSubject ? getHistoricGrades(selectedSubject) : [];
   
   const subjectAverages = subjects
-      .map(subject => calculateAverage(subject, currentData, lastActiveTrimester))
+      .map(subject => currentData ? calculateAverage(subject, currentData, lastActiveTrimester) : null)
       .filter((avg): avg is number => avg !== null);
 
   const totalAverage = subjectAverages.length > 0 
       ? Math.round(subjectAverages.reduce((sum, avg) => sum + avg, 0) / subjectAverages.length) 
       : null;
 
-  const calculateTrimesterAverage = (trimester: keyof typeof currentData) => {
-    if (!currentData[trimester]) return null;
+  const calculateTrimesterAverage = (trimester: keyof NonNullable<typeof currentData>) => {
+    if (!currentData || !currentData[trimester]) return null;
     const grades = subjects
         .map(subject => currentData[trimester]?.[subject]?.final)
         .filter((grade): grade is number => typeof grade === 'number');
@@ -136,6 +129,7 @@ export default function GradesView() {
 
 
   const handleDownloadPdf = () => {
+    if (!currentData) return;
     const doc = new jsPDF();
     const primaryColor = "#3CB371"; 
 
@@ -184,9 +178,9 @@ export default function GradesView() {
 
         tableData.push([
             { content: 'Promedio Total', styles: { fontStyle: 'bold' } },
-            '',
-            '',
-            '',
+            { content: trimester1Average?.toString() ?? '', styles: { fontStyle: 'bold' } },
+            { content: trimester2Average?.toString() ?? '', styles: { fontStyle: 'bold' } },
+            { content: trimester3Average?.toString() ?? '', styles: { fontStyle: 'bold' } },
             { content: totalAverage?.toString() ?? "N/A", styles: { fontStyle: 'bold' } }
         ]);
 
@@ -206,10 +200,13 @@ export default function GradesView() {
                 fontSize: 10
             },
             didParseCell: function (data) {
-                if (data.section === 'body' && data.column.index === 4) {
-                     const grade = parseInt(data.cell.text[0], 10);
-                     if (!isNaN(grade)) {
-                         if (grade < 51) data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                if (data.section === 'body' && data.column.index >= 1) { // Check all grade columns
+                     const gradeText = data.cell.text[0];
+                     if(gradeText) {
+                         const grade = parseInt(gradeText, 10);
+                         if (!isNaN(grade) && grade < 51) {
+                             data.cell.styles.textColor = '#E53E3E'; // Red for failing
+                         }
                      }
                 }
             }
@@ -228,7 +225,14 @@ export default function GradesView() {
         doc.save(`libreta-calificaciones-ricardo-siles-${new Date().getFullYear()}.pdf`);
     }
   }
-
+  
+  if (!gradesData || !currentData) {
+      return (
+          <div className="flex items-center justify-center h-[calc(100vh-10rem)]">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          </div>
+      );
+  }
 
   return (
     <div className="space-y-6">
@@ -305,7 +309,7 @@ export default function GradesView() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell className="font-bold text-base">Promedio Total</TableCell>
+                    <TableCell colSpan={1} className="font-bold text-base">Promedio Total</TableCell>
                     <TableCell className={`text-center hidden sm:table-cell font-bold text-base ${getGradeColor(trimester1Average ?? 0)}`}>{trimester1Average ?? '-'}</TableCell>
                     <TableCell className={`text-center hidden sm:table-cell font-bold text-base ${getGradeColor(trimester2Average ?? 0)}`}>{trimester2Average ?? '-'}</TableCell>
                     <TableCell className={`text-center hidden sm:table-cell font-bold text-base ${getGradeColor(trimester3Average ?? 0)}`}>{trimester3Average ?? '-'}</TableCell>
@@ -351,8 +355,8 @@ export default function GradesView() {
                 <div>
                      <h4 className="font-semibold mb-3 text-sm">Desglose de Evaluaciones ({selectedTrimester}er Trim.)</h4>
                      <div className="space-y-4">
-                        {(Object.keys(currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown) as Array<keyof typeof dimensionConfig>).map((key) => {
-                            const item = currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown[key];
+                        {(Object.keys(currentData[selectedTrimester as keyof typeof currentData]![selectedSubject]!.breakdown) as Array<keyof typeof dimensionConfig>).map((key) => {
+                            const item = currentData[selectedTrimester as keyof typeof currentData]![selectedSubject]!.breakdown[key];
                             const config = dimensionConfig[key];
                             const Icon = config.icon;
                             
@@ -388,6 +392,3 @@ export default function GradesView() {
     </div>
   );
 }
-
-
-    
