@@ -42,12 +42,6 @@ export default function LoginPage() {
                 <Link href="/dashboard">Entrar</Link>
               </Button>
             </div>
-            <div className="mt-4 text-center text-sm">
-              ¿No tienes una cuenta?{' '}
-              <Link href="#" className="underline text-primary">
-                Regístrate
-              </Link>
-            </div>
           </CardContent>
         </Card>
       </div>
