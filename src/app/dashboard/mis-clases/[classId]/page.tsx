@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 const mockClassesData: Record<string, any> = {
   'fisica-6b': {
@@ -56,12 +57,18 @@ export default function ClassManagementPage() {
   const classId = params.classId as string;
   
   const [classData, setClassData] = useState(mockClassesData[classId]);
+
+  // Add Unit Modal
   const [isAddUnitModalOpen, setIsAddUnitModalOpen] = useState(false);
   const [newUnit, setNewUnit] = useState({
       title: '',
       description: '',
       status: 'pendiente' as PlanUnit['status'],
   });
+
+  // Edit Unit Modal
+  const [isEditUnitModalOpen, setIsEditUnitModalOpen] = useState(false);
+  const [editingUnit, setEditingUnit] = useState<PlanUnit | null>(null);
 
   if (!classData) {
     return (
@@ -81,17 +88,12 @@ export default function ClassManagementPage() {
   const handleStatusChange = (unitNumber: number, newStatus: PlanUnit['status']) => {
     setPlan(plan.map(u => u.unit === unitNumber ? { ...u, status: newStatus } : u));
   };
-
-  const handleDescriptionChange = (unitNumber: number, newDescription: string) => {
-    // This would ideally be debounced in a real app
-    setPlan(plan.map(u => u.unit === unitNumber ? { ...u, description: newDescription } : u));
-  };
   
   const handleAddUnit = () => {
       if (!newUnit.title) return; // Basic validation
 
       const newUnitData: PlanUnit = {
-          unit: plan.length + 1,
+          unit: plan.length > 0 ? Math.max(...plan.map(u => u.unit)) + 1 : 1,
           title: newUnit.title,
           description: newUnit.description,
           status: newUnit.status,
@@ -100,6 +102,22 @@ export default function ClassManagementPage() {
       setPlan([...plan, newUnitData]);
       setNewUnit({ title: '', description: '', status: 'pendiente' }); // Reset form
       setIsAddUnitModalOpen(false); // Close modal
+  };
+
+  const openEditModal = (unit: PlanUnit) => {
+    setEditingUnit(unit);
+    setIsEditUnitModalOpen(true);
+  };
+  
+  const handleEditUnit = () => {
+    if (!editingUnit) return;
+    setPlan(plan.map(u => u.unit === editingUnit.unit ? editingUnit : u));
+    setEditingUnit(null);
+    setIsEditUnitModalOpen(false);
+  };
+
+  const handleDeleteUnit = (unitNumber: number) => {
+      setPlan(plan.filter(u => u.unit !== unitNumber));
   };
 
 
@@ -232,18 +250,18 @@ export default function ClassManagementPage() {
                 </CardHeader>
                 <CardContent className="space-y-2">
                      {plan.map((unit: PlanUnit) => (
-                        <Collapsible key={unit.unit} className="border-b last:border-b-0">
+                        <Collapsible key={unit.unit} className="border-b last:border-b-0 group">
                             <div className="flex items-center justify-between p-4">
                                 <div className="flex items-center gap-4">
                                     <BookOpen className="w-6 h-6 text-primary"/>
-                                    <div>
-                                        <CollapsibleTrigger asChild>
-                                          <p className="font-semibold cursor-pointer hover:underline">Unidad {unit.unit}: {unit.title}</p>
-                                        </CollapsibleTrigger>
-                                        <p className="text-sm text-muted-foreground">{unit.description.substring(0, 50)}{unit.description.length > 50 ? '...' : ''}</p>
-                                    </div>
+                                    <CollapsibleTrigger asChild>
+                                        <div className="cursor-pointer">
+                                          <p className="font-semibold hover:underline">Unidad {unit.unit}: {unit.title}</p>
+                                          <p className="text-sm text-muted-foreground">{unit.description.substring(0, 50)}{unit.description.length > 50 ? '...' : ''}</p>
+                                        </div>
+                                    </CollapsibleTrigger>
                                 </div>
-                                <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2">
                                     <Select value={unit.status} onValueChange={(value: PlanUnit['status']) => handleStatusChange(unit.unit, value)}>
                                         <SelectTrigger className="w-[150px]">
                                             <SelectValue placeholder="Estado" />
@@ -254,27 +272,106 @@ export default function ClassManagementPage() {
                                             <SelectItem value="completado">Completado</SelectItem>
                                         </SelectContent>
                                     </Select>
+                                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Button variant="ghost" size="icon" onClick={() => openEditModal(unit)}>
+                                            <Edit className="h-4 w-4" />
+                                            <span className="sr-only">Editar</span>
+                                        </Button>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                    <Trash2 className="h-4 w-4" />
+                                                    <span className="sr-only">Eliminar</span>
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Esta acción no se puede deshacer. Esto eliminará permanentemente la unidad
+                                                        <span className="font-bold">"{unit.title}"</span> del plan de estudios.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDeleteUnit(unit.unit)}>
+                                                        Continuar
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
                                 </div>
                             </div>
                             <CollapsibleContent className="px-4 pb-4">
                                 <div className="space-y-2 p-4 bg-secondary rounded-lg">
-                                  <Label htmlFor={`desc-${unit.unit}`} className="font-semibold">Descripción de la Unidad</Label>
+                                  <Label htmlFor={`desc-${unit.unit}`} className="font-semibold">Descripción Detallada de la Unidad</Label>
                                   <Textarea 
                                       id={`desc-${unit.unit}`}
                                       value={unit.description}
-                                      onChange={(e) => handleDescriptionChange(unit.unit, e.target.value)}
-                                      placeholder="Agrega una breve descripción de los temas y objetivos de la unidad..."
-                                      className="h-24"
+                                      readOnly
+                                      className="h-24 bg-background cursor-default"
                                   />
-                                   <div className="flex justify-end">
-                                      <Button size="sm">Guardar Descripción</Button>
-                                   </div>
                                 </div>
                             </CollapsibleContent>
                         </Collapsible>
                      ))}
                 </CardContent>
             </Card>
+            
+            {/* Edit Unit Modal */}
+            <Dialog open={isEditUnitModalOpen} onOpenChange={setIsEditUnitModalOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Editar Unidad</DialogTitle>
+                        <DialogDescription>
+                            Modifique los detalles de la unidad y guarde los cambios.
+                        </DialogDescription>
+                    </DialogHeader>
+                    {editingUnit && (
+                        <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="edit-unit-title" className="text-right">Título</Label>
+                                <Input
+                                    id="edit-unit-title"
+                                    value={editingUnit.title}
+                                    onChange={(e) => setEditingUnit({ ...editingUnit, title: e.target.value })}
+                                    className="col-span-3"
+                                />
+                            </div>
+                            <div className="grid grid-cols-4 items-start gap-4">
+                                <Label htmlFor="edit-unit-description" className="text-right pt-2">Descripción</Label>
+                                <Textarea
+                                    id="edit-unit-description"
+                                    value={editingUnit.description}
+                                    onChange={(e) => setEditingUnit({ ...editingUnit, description: e.target.value })}
+                                    className="col-span-3"
+                                />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="edit-unit-status" className="text-right">Estado</Label>
+                                <Select
+                                    value={editingUnit.status}
+                                    onValueChange={(value: PlanUnit['status']) => setEditingUnit({ ...editingUnit, status: value })}
+                                >
+                                    <SelectTrigger className="col-span-3">
+                                        <SelectValue placeholder="Seleccionar Estado" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="pendiente">Pendiente</SelectItem>
+                                        <SelectItem value="en_progreso">En Progreso</SelectItem>
+                                        <SelectItem value="completado">Completado</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsEditUnitModalOpen(false)}>Cancelar</Button>
+                        <Button onClick={handleEditUnit}>Guardar Cambios</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </TabsContent>
         
         <TabsContent value="resources">
