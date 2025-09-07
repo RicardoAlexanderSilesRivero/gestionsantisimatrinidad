@@ -26,31 +26,20 @@ export default function LoginPage() {
           <CardContent>
             <div className="grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="username">Usuario</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="nombre@ejemplo.com"
+                  id="username"
+                  type="text"
+                  placeholder="ingrese-su-usuario"
                   required
                 />
               </div>
               <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Contraseña</Label>
-                  <Link
-                    href="#"
-                    className="ml-auto inline-block text-sm text-primary hover:underline"
-                  >
-                    ¿Olvidaste tu contraseña?
-                  </Link>
-                </div>
+                <Label htmlFor="password">Contraseña</Label>
                 <Input id="password" type="password" required />
               </div>
               <Button type="submit" className="w-full font-semibold" asChild>
                 <Link href="/dashboard">Entrar</Link>
-              </Button>
-              <Button variant="outline" className="w-full">
-                Iniciar Sesión con Google
               </Button>
             </div>
             <div className="mt-4 text-center text-sm">
