@@ -12,7 +12,7 @@ export default function LoginPage() {
         <div className="mx-auto w-[380px] space-y-6">
           <div className="space-y-2 text-center">
              <div className="flex justify-center items-center gap-3">
-                <Image src="/logo.jpg" alt="Santísima Trinidad Logo" width={40} height={40} />
+                <Image src="/logo.png" alt="Santísima Trinidad Logo" width={40} height={40} />
                 <h1 className="text-4xl font-bold font-headline">Santísima Trinidad</h1>
              </div>
             <p className="text-balance text-muted-foreground">

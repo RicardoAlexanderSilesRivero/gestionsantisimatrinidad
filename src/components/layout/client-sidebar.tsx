@@ -66,7 +66,7 @@ export default function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b">
         <Link href="/dashboard" className="flex items-center gap-2 p-2" >
-            <Image src="/logo.jpg" alt="Santísima Trinidad Logo" width={32} height={32} />
+            <Image src="/logo.png" alt="Santísima Trinidad Logo" width={32} height={32} />
             <span className="text-xl font-semibold font-headline">Santísima Trinidad</span>
         </Link>
       </SidebarHeader>

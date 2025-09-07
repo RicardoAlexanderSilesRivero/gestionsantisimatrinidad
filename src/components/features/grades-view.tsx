@@ -159,9 +159,9 @@ export default function GradesView() {
 
     // Logo
     const img = new Image();
-    img.src = '/logo.jpg';
+    img.src = '/logo.png';
     img.onload = () => {
-        doc.addImage(img, 'JPEG', 14, 15, 20, 20);
+        doc.addImage(img, 'PNG', 14, 15, 20, 20);
 
         // Header
         doc.setFontSize(22);
