@@ -19,12 +19,6 @@ import {
   TableFooter,
 } from "@/components/ui/table";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -32,7 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download, FileText, ChevronRight, Loader2 } from "lucide-react";
+import { Download, FileText, ChevronRight, Loader2, Percent, BookOpen, Edit } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -59,14 +53,23 @@ const subjects = [
     "Educación Física",
 ];
 
-const generateSubjectGrades = () => ({
-    final: Math.floor(Math.random() * 31) + 70, // Grades between 70 and 100
-    evaluations: [
-        { id: Math.random(), name: "Examen", date: "2024-03-15", grade: Math.floor(Math.random() * 31) + 70, comments: "Excelente manejo de los conceptos.", file: "#" },
-        { id: Math.random(), name: "Tarea", date: "2024-04-01", grade: Math.floor(Math.random() * 31) + 70, comments: "Buen trabajo, cuidar la prolijidad.", file: "#" },
-        { id: Math.random(), name: "Presentación", date: "2024-04-20", grade: Math.floor(Math.random() * 31) + 70, comments: "Faltó profundizar en el último tema.", file: null },
-    ]
-});
+const generateSubjectGrades = () => {
+    const examsGrade = Math.floor(Math.random() * 31) + 70;
+    const tasksGrade = Math.floor(Math.random() * 31) + 70;
+    const attendancePercentage = Math.floor(Math.random() * 21) + 80; // 80-100%
+
+    // La nota final del trimestre podría ser un promedio ponderado
+    const finalGrade = Math.round((examsGrade * 0.5) + (tasksGrade * 0.4) + (attendancePercentage * 0.1));
+
+    return {
+        final: finalGrade,
+        breakdown: {
+            exams: { grade: examsGrade, comment: "Buen desempeño en evaluaciones sumativas." },
+            tasks: { grade: tasksGrade, comment: "Entrega constante y de calidad." },
+            attendance: { percentage: attendancePercentage, comment: "Participación activa y regular." },
+        }
+    };
+};
 
 
 const generateGradesData = () => {
@@ -265,30 +268,32 @@ export default function GradesView() {
                 </div>
                 <div>
                      <h4 className="font-semibold mb-3 text-sm">Desglose de Evaluaciones ({selectedTrimester}er Trim.)</h4>
-                      <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-                        {currentData[selectedTrimester as keyof typeof currentData][selectedSubject].evaluations.map((ev: any, index: number) => (
-                           <AccordionItem value={`item-${index}`} key={ev.id}>
-                                <AccordionTrigger>
-                                    <div className="flex justify-between items-center w-full pr-4">
-                                        <span className="font-medium">{ev.name}</span>
-                                        <Badge variant={ev.grade >= 70 ? "default" : "destructive"} className="font-bold">{ev.grade}</Badge>
+                     <div className="space-y-4">
+                        {(Object.keys(currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown) as Array<keyof typeof currentData[typeof selectedTrimester][string]['breakdown']>).map((key) => {
+                            const item = currentData[selectedTrimester as keyof typeof currentData][selectedSubject].breakdown[key];
+                            const isAttendance = key === 'attendance';
+                            const value = isAttendance ? item.percentage : item.grade;
+                            const Icon = isAttendance ? Percent : key === 'exams' ? Edit : BookOpen;
+                            const title = isAttendance ? "Asistencia" : key === 'exams' ? "Exámenes" : "Tareas";
+
+                            return (
+                                <div key={key} className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <div className="flex-shrink-0 bg-primary/10 text-primary p-2 rounded-full">
+                                        <Icon className="h-5 w-5" />
                                     </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="text-sm">
-                                    <div className="px-1">
-                                        <p className="mb-2"><strong className="font-medium">Fecha:</strong> {ev.date}</p>
-                                        <p className="italic text-muted-foreground mb-3">"{ev.comments}"</p>
-                                        {ev.file && (
-                                            <Button variant="outline" size="sm">
-                                                <FileText className="mr-2 h-4 w-4" />
-                                                Ver Entrega
-                                            </Button>
-                                        )}
+                                    <div className="flex-1">
+                                        <div className="flex justify-between items-center">
+                                            <p className="font-semibold">{title}</p>
+                                            <Badge variant={value >= 70 ? "default" : "destructive"} className="font-bold text-base">
+                                                {value}{isAttendance ? '%' : ''}
+                                            </Badge>
+                                        </div>
+                                        <p className="text-sm text-muted-foreground italic mt-1">"{item.comment}"</p>
                                     </div>
-                                </AccordionContent>
-                           </AccordionItem>
-                        ))}
-                    </Accordion>
+                                </div>
+                            )
+                        })}
+                     </div>
                 </div>
                 </>
               ) : (
